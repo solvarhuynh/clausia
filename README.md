@@ -11,76 +11,58 @@
   <img alt="API: FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&amp;logoColor=white">
 </p>
 
----
+## Tìm điều khoản trong hợp đồng
 
-## Tổng quan
+DocAI giúp người đọc tìm lại câu chữ cần kiểm tra trước khi ký. Chọn một hợp đồng, nhập cụm từ như `governing law` hoặc `thời hạn báo trước`, rồi mở trích đoạn trong ngữ cảnh. Kết quả PDF có liên kết đến trang gốc. TXT hiển thị vị trí ký tự.
 
-DocAI tập trung vào việc giúp người dùng rà soát hợp đồng dài trước khi ký.
-Hệ thống hướng tới trích xuất các bên, mốc thời gian và điều khoản quan trọng,
-kèm nội dung gốc cùng trang nguồn để người dùng đối chiếu. DocAI hỗ trợ việc
-đọc và tìm thông tin; không thay thế tư vấn pháp lý hay quyết định của người ký.
-
-## Mục lục
-
-- [Phạm vi sản phẩm](#phạm-vi-sản-phẩm)
-- [Hai hướng xử lý](#hai-hướng-xử-lý)
-- [Datasets](#datasets)
-- [Chạy cục bộ](#chạy-cục-bộ)
-- [Tài liệu nghiên cứu](#tài-liệu-nghiên-cứu)
-
-## Phạm vi sản phẩm
-
-Đầu vào là hợp đồng nhiều trang. Kết quả hướng tới danh sách điều khoản có tên,
-nội dung trích dẫn và trang nguồn. Người dùng kiểm tra nội dung trên hợp đồng
-gốc trước khi đưa ra quyết định.
-
-| Hạng mục | Nội dung |
-| --- | --- |
-| Trích xuất | Các bên, ngày hiệu lực, thời hạn, gia hạn, chấm dứt, thanh toán và các nhóm điều khoản được chọn |
-| Bằng chứng | Nội dung gốc và số trang khi pipeline cung cấp được nguồn tương ứng |
-| Rà soát | Hiển thị kết quả để người dùng đối chiếu; không tự kết luận hợp đồng an toàn hay rủi ro |
-
-## Hai hướng xử lý
-
-Track A tách xử lý thành layout, OCR và trích xuất điều khoản. Track B đưa tài
-liệu cùng chỉ dẫn vào mô hình thị giác-ngôn ngữ rồi chuẩn hóa kết quả. Cả hai
-hướng dùng chung ranh giới đầu ra và phải giữ liên kết tới nội dung nguồn.
-
-| Hướng | Luồng xử lý |
-| --- | --- |
-| **Track A · Classic** | Layout → OCR → trích xuất clause |
-| **Track B · VLM** | Tài liệu + chỉ dẫn → mô hình thị giác-ngôn ngữ → kết quả có cấu trúc |
-
-## Datasets
-
-| STT | Dataset | Phân loại | Nội dung |
-| --- | --- | --- | --- |
-| 1 | [CUAD v1](https://huggingface.co/datasets/theatticusproject/cuad/tree/main/CUAD_v1) | Hợp đồng | Hợp đồng thương mại với nhãn đoạn văn bản thuộc 41 nhóm điều khoản. |
-
-Dữ liệu thô không được lưu trong Git. Xem [data/raw/README.md](data/raw/README.md)
-để biết cấu trúc dataset hiện có.
+Bản hiện tại chạy cục bộ trên CPU. BM25 xếp hạng đoạn theo từ trong truy vấn. PDF cần có lớp văn bản. Với PDF hỗn hợp, giao diện liệt kê trang cần OCR. Các hướng thử OCR/VLM và đánh giá trên hợp đồng thật được ghi trong [lộ trình](docs/roadmap.md).
 
 ## Chạy cục bộ
 
-### Backend
+Cần Python 3.10+, Node.js 18+ và npm. Mở PowerShell tại thư mục gốc.
 
-Yêu cầu Python 3.10 trở lên. Từ thư mục gốc:
-
-~~~powershell
+```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -e ".[api]"
-uvicorn docai.api:app --reload --host 127.0.0.1 --port 8000
-~~~
+.\.venv\Scripts\python -m pip install -e ".[api,dev]"
+.\.venv\Scripts\python -m uvicorn docai.api:app --host 127.0.0.1 --port 8000
+```
 
-### Frontend
+Mở terminal thứ hai cho giao diện.
 
-Yêu cầu Node.js 18 trở lên. Trong terminal khác:
-
-~~~powershell
+```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
-~~~
+```
 
-\n
+Mở [DocAI cục bộ](http://localhost:5173), chọn [hợp đồng minh họa](examples/contract.txt) rồi tìm `governing law`. Với API, gửi multipart `file` và `query` tới `POST /contracts/search`. [OpenAPI cục bộ](http://127.0.0.1:8000/docs)
+
+## Đánh giá truy xuất
+
+```powershell
+.\.venv\Scripts\python -m docai.evaluate examples/retrieval.jsonl --k 5
+.\.venv\Scripts\python -m pytest -q
+```
+
+Hai câu hỏi minh họa kiểm tra cách chạy. Để đo chất lượng, thay bằng manifest validation đã kiểm tra. Mỗi dòng JSON gồm `case_id`, `document` (đường dẫn tương đối dưới thư mục manifest), `query`, `evidence`. Mỗi evidence gồm `page_number` (PDF từ 1, TXT dùng `null`), `start` tính từ 0 và `text` nguyên văn. Mảng rỗng biểu thị câu hỏi được xác nhận là vô đáp án. Báo cáo in ra thứ hạng đầu tiên chứa trọn một span, Hit@k, MRR@k, số câu vô đáp án vẫn có kết quả và SHA-256 của đầu vào.
+
+## Datasets
+
+| STT | Dataset | Nội dung |
+| --- | --- | --- |
+| 1 | [CUAD v1](https://huggingface.co/datasets/theatticusproject/cuad/tree/main/CUAD_v1) | Hợp đồng thương mại tiếng Anh với 41 nhóm điều khoản. |
+
+Dữ liệu tải về nằm ngoài Git. [Cấu trúc dữ liệu cục bộ](data/raw/README.md)
+
+## Cấu trúc repo
+
+```text
+src/docai/      API, đọc tài liệu, tìm đoạn, đánh giá, schema và thử nghiệm OCR/VLM
+frontend/       Giao diện tải hợp đồng và mở trích dẫn
+tests/          Kiểm tra API, tìm kiếm, phép đo và schema
+examples/       Hợp đồng tự viết và hai câu hỏi để chạy thử
+data/           Dữ liệu nguồn và dữ liệu đã xử lý trên máy
+docs/           Kiến trúc, roadmap cá nhân, JD mục tiêu và nghiên cứu
+```
+
+[Kiến trúc](docs/architecture.md) · [JD mục tiêu](docs/job-fit.md) · [Lộ trình](docs/roadmap.md) · [Papers](docs/papers.md)

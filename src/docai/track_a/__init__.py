@@ -1,4 +1,4 @@
-"""Thành viên A: Classic layout/OCR/KIE; inference hiện là SCAFFOLD."""
+"""Các thành phần thử nghiệm cho layout, OCR và trích xuất."""
 
 from docai.track_a.pipeline import LayoutDetector, LayoutLMv3Extractor, OCRExtractor
 

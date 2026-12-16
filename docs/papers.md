@@ -1,9 +1,17 @@
 # Papers và hướng giải pháp
 
-Tài liệu này gom paper, repository và hướng tái hiện cho bài toán duy nhất của
-DocAI: rà soát, phân loại và trích xuất điều khoản từ hợp đồng nhiều trang.
-Các nghiên cứu dưới đây là căn cứ để tự dựng baseline rồi cải tiến theo lỗi
-đã đo; chưa có model nào được chọn hoặc tái hiện trong DocAI.
+DocAI hỗ trợ người đọc đối chiếu điều khoản với hợp đồng gốc. Baseline hiện tại
+dùng BM25 để tìm đoạn trong PDF có lớp chữ hoặc TXT. Các nghiên cứu dưới đây
+giúp chọn bước cải tiến dựa trên lỗi tìm kiếm, lỗi đọc trang hoặc lỗi dẫn nguồn.
+
+## Truy xuất và xếp hạng đoạn
+
+BM25 kết hợp tần suất từ, độ hiếm của từ và độ dài đoạn. Một câu hỏi dùng
+cụm *cancel the agreement* có thể bỏ sót điều khoản dùng *right of termination*.
+Sau khi có tập truy vấn đã xác minh, có thể thử một cross-encoder xếp hạng lại
+các đoạn do BM25 tìm được. Đo riêng tỷ lệ có đáp án trong tập ứng viên và thứ
+hạng sau khi xếp lại. Nếu đoạn đúng đã bị loại ở bước tìm ứng viên, reranker
+không thể đưa nó trở lại. [The Probabilistic Relevance Framework: BM25 and Beyond](https://doi.org/10.1561/1500000019) · [Passage Re-ranking with BERT](https://arxiv.org/abs/1901.04085)
 
 ## Bài toán và dữ liệu
 
@@ -46,13 +54,5 @@ CUAD clause extraction nên chỉ tái sử dụng các ý tưởng về evidenc
 sau khi làm rõ mapping. Model/VLM candidate cần được shortlist và đo trên
 validation; chưa chọn Qwen hay bất kỳ checkpoint/provider nào.
 
-## Thứ tự tái hiện và cải tiến
-
-1. Xác minh CUAD source, terms, annotation, split và integrity.
-2. Đặc tả output clause gồm category, text/span, page/source và trạng thái thiếu.
-3. Dựng baseline nhỏ cho từng stage trong Track A và Track B bằng input đã
-   kiểm duyệt; chưa gọi model/GPU/API trả phí mặc định.
-4. Đánh giá trên validation và phân loại lỗi theo stage, category, độ dài và
-   page evidence.
-5. Chỉ sau baseline mới quyết định model selection, ensemble, fine-tuning hay
-   cải tiến khác. Giữ test split độc lập và báo cáo giới hạn rõ ràng.
+Thứ tự thí nghiệm, điều kiện dùng CUAD và tiêu chí chọn một cải tiến cho
+phiên bản tiếp theo nằm trong [lộ trình cá nhân](roadmap.md).

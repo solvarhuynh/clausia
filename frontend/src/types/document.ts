@@ -1,5 +1,11 @@
 export type DocumentType = "invoice" | "receipt" | "contract" | "unknown";
 
+export interface ContractSearchResult {
+  matches: { text: string; page_number: number | null; start: number; end: number }[];
+  pdf_pages: number | null;
+  pages_without_text: number[];
+}
+
 export interface BoundingBox {
   xmin: number;
   ymin: number;

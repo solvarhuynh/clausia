@@ -1,95 +1,23 @@
-# Hướng dẫn AI agent — DocAI
+# Hướng dẫn làm việc với DocAI
 
-Đọc toàn bộ file này và README.md trước khi sửa. Đọc thêm docs/architecture.md,
-task plan và source/test liên quan. AGENTS.md gần file sửa nhất có thể bổ sung
-hướng dẫn. Source và test quyết định hiện trạng; plan không chứng minh tính năng.
+DocAI là dự án cá nhân về rà soát hợp đồng trước khi ký. Người duy trì chịu trách nhiệm từ dữ liệu, backend đến giao diện và quyết định phát hành. Mọi thay đổi đi theo một lộ trình chung. [Roadmap](docs/roadmap.md)
 
-## Mục đích và khái niệm
+## Bắt đầu và bàn giao
 
-DocAI tập trung vào một domain: rà soát hợp đồng dài trước khi ký. Track A
-(Classic layout → OCR → trích xuất) và Track B (VLM-native) là hai hướng xử lý
-cùng domain. Product trả kết quả có cấu trúc để người dùng rà soát; Research
-chỉ đo bằng output thật và ground truth đã xác minh. Fixture/mock chỉ chứng
-minh hành vi deterministic.
+1. Đọc README, kiến trúc, mốc liên quan trong roadmap, source và test. Chạy `git branch --show-current` và `git status --short --branch`. Bảo toàn thay đổi đang làm của người dùng.
+2. Chọn một đầu ra người dùng có thể kiểm tra. Ghi cách tái hiện, kết quả kiểm tra và giới hạn thực tế. Duy trì hướng dẫn tiếng Việt UTF-8 và sửa liên kết khi di chuyển file.
+3. Rà diff trước khi stage từng path. Chỉ commit hoặc push theo yêu cầu. Dự án dùng một nhánh `main`; commit và push trực tiếp lên `main` theo yêu cầu của người duy trì.
 
-- Domain task: việc nghiệp vụ, như trích xuất một nhóm điều khoản.
-- Track: hướng xử lý tài liệu; mỗi track có thể chứa nhiều model.
-- Model: checkpoint hoặc dịch vụ cụ thể chạy ở một hay nhiều stage.
-- Pipeline: chuỗi bước từ input, inference, mapping đến output.
-- Adapter: lớp nối giao diện Track với model/provider.
-- Ground truth: annotation tham chiếu đã xác minh.
-- Fixture: dữ liệu deterministic cho test, không phải benchmark.
-- Contract clause: nội dung có ý nghĩa pháp lý cần giữ nguyên text, loại
-  điều khoản và nguồn/trang khi hệ thống cung cấp được.
+## Ranh giới kỹ thuật
 
-Không ép clause dài thành scalar ngắn. Không tự tạo evidence, confidence hoặc
-risk khi engine chưa cung cấp. DocAI không đưa ra tư vấn pháp lý hay quyết định
-thay cho người ký.
+- README là nơi ghi cây repo và lệnh chạy. Kiến trúc giải thích luồng dữ liệu. Roadmap ghi việc tiếp theo, còn changelog ghi việc đã thực hiện.
+- Python nằm trong `src/docai/`. Import qua `docai.*`. API điều phối việc xử lý, giao diện hiển thị kết quả và nguồn. Track A (OCR/layout) và Track B (VLM) là hai phương pháp thử nghiệm. Hai track dùng `docai.shared` và độc lập với nhau.
+- Khi thay đổi API/schema, người duy trì rà tương thích với caller hiện có, Python và mirror TypeScript. Ghi quyết định trước khi thay đổi API đã phát hành. Bề mặt parse cũ còn enum Invoice/Receipt và trả 501.
+- Giữ nguyên văn trích dẫn và thông tin nguồn. Chỉ gắn số trang khi đọc được từ tài liệu. Người dùng đối chiếu và tự quyết định trước khi ký.
 
-## Ownership và ranh giới
+## Dữ liệu và nghiên cứu
 
-- Thành viên A sở hữu src/docai/track_a/, tests/track_a/, notebooks/track_a/.
-- Thành viên B sở hữu src/docai/track_b/, tests/track_b/, notebooks/track_b/.
-- Hai thành viên cùng review src/docai/shared/ và src/docai/api.py khi đổi
-  contract hoặc API semantics. Một task vẫn cần một primary owner.
-- Data Foundation, Product Engineering, Research và reviewer theo
-  [plan chung](docs/tasks/shared.md); [Track A](docs/tasks/track-a.md) và
-  [Track B](docs/tasks/track-b.md) có task riêng. Frontend owner chưa chốt.
-- track_a và track_b chỉ import docai.shared; không import lẫn nhau.
-  API điều phối qua runner boundary, không chứa model/prompt internals.
-
-Schema Python là src/docai/shared/schema.py; browser mirror là
-frontend/src/types/document.ts. Schema hiện còn giá trị enum Invoice/Receipt.
-Việc xóa enum cần cross-owner review về contract, API compatibility và
-TypeScript mirror. Các giá trị cũ không có nghĩa Invoice/Receipt còn thuộc
-phạm vi sản phẩm. Parse route hiện trả 501.
-
-## Nhãn trạng thái và giới hạn
-
-- IMPLEMENTED: có code và bằng chứng kiểm tra phù hợp.
-- BASELINE: nền nhỏ đã kiểm tra trong phạm vi nêu rõ.
-- SCAFFOLD: interface/utility/placeholder, runtime chính chưa xong.
-- PLANNED: chỉ có trong kế hoạch.
-- NOT SELECTED: model/provider/candidate chưa quyết định.
-- BLOCKED: prerequisite cụ thể chưa đạt.
-- NOT RUN: validation/runtime chưa chạy.
-
-Health route IMPLEMENTED; schema/config BASELINE; Track A/B inference SCAFFOLD;
-model NOT SELECTED; CUAD có trên máy nhưng quyền, split, ground truth và
-evaluation chưa được xác minh. Risk chỉ có type, chưa có rule runtime;
-Contract span/evidence model riêng chưa được chốt. Compile/build hoặc fixture
-pass không phải benchmark/inference pass.
-
-Không train/fine-tune, tải weights/dataset, gọi paid API/GPU, deploy hoặc thêm
-service/framework khi task chưa cho phép. Không đưa secret, dữ liệu nhạy cảm,
-checkpoint hay raw response vào Git/log. Không dùng test split để chọn model,
-threshold hoặc prompt. Raw data, processed data, ground truth, fixture và model
-output phải được phân biệt và truy nguồn.
-
-## Bắt đầu một task
-
-1. Chạy git branch --show-current và git status --short --branch; ghi nhận
-   file đã sửa, xóa, untracked. Không reset, stash, clean hoặc ghi đè của user.
-2. Xác định task ID, primary owner, reviewer, input/output, dependency/gate,
-   validation và điều kiện dừng trong plan tương ứng.
-3. Đọc source/test thật bằng rg; tìm path hiện có trước khi tạo hoặc move file.
-4. Chỉ sửa scope được giao. Reusable Python logic ở src/docai/; CLI của track
-   ở __main__.py. Import qua docai.*, không chèn sys.path.
-5. Theo gate: fixture cho contract work khi task cho phép, không nâng mock
-   thành inference thật. Contract/API/risk/evaluation semantics cần review
-   trước khi implementation phụ thuộc.
-6. Xem diff/status trước khi stage path cụ thể. Chỉ commit/push khi user yêu
-   cầu rõ hoặc workflow hiện hành quy định; không commit trực tiếp vào main.
-7. Bàn giao file/output, nhãn trạng thái, lệnh validation và PASS/FAIL/NOT RUN,
-   giới hạn, owner/task tiếp theo, blocker; nêu có dùng model/data/API/GPU không.
-
-Nếu canonical docs mâu thuẫn về semantics, working tree có nguy cơ bị ghi đè,
-thiếu review cho shared contract, hoặc cần resource chưa duyệt, dừng phần bị
-ảnh hưởng và tiếp tục phần độc lập. Không giảm requirement để cho task PASS.
-
-## Tài liệu và kiểm tra
-
-README.md là nguồn duy nhất cho cây repo và cách chạy; docs/architecture.md
-giải thích kiến trúc; docs/tasks/ là kế hoạch. Tài liệu hướng dẫn viết tiếng
-Việt UTF-8, phân biệt code hiện có với plan/candidate. Sửa link khi move file.
-Chọn phép kiểm tra nhỏ nhất chứng minh thay đổi, không gọi model/GPU mặc định.
+- Giữ raw, dữ liệu đã xử lý, nhãn đã xác minh, fixture và kết quả model ở các vị trí phân biệt. Raw data, nội dung hợp đồng thật, credentials và weights nằm ngoài Git và log.
+- Xác minh quyền dùng, release, annotation và tính độc lập theo hợp đồng trước benchmark. Chỉ dùng validation để chọn model, prompt và ngưỡng. Giữ test cho lần đánh giá cuối.
+- Train, fine-tune, tải weights hoặc dataset, dùng API tính phí/GPU, deploy hoặc thêm framework cần task cho phép. Model/provider hiện chưa chọn.
+- Dùng BASELINE cho phương pháp đã chạy trong phạm vi mô tả, SCAFFOLD cho khung chưa có runtime, PLANNED cho roadmap và NOT RUN khi chưa có phép kiểm tra. Pass trên fixture chỉ xác nhận hành vi chương trình.

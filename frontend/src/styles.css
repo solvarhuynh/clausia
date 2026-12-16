@@ -1,40 +1,33 @@
 :root {
-  color: #172033;
-  background: #f4f6f8;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  color: #172b43;
+  background: #eef3f6;
+  --ink: #163852;
+  --line: #bdcbd3;
+  --paper: #fff;
+  --muted: #4e6170;
 }
-
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
-button { font: inherit; }
-
-.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
-.topbar { align-items: center; background: #12233f; color: #fff; display: flex; justify-content: space-between; padding: 18px clamp(20px, 6vw, 96px); }
-.brand { background: transparent; border: 0; color: #fff; cursor: pointer; font-size: 1.35rem; font-weight: 750; padding: 0; }
-nav { display: flex; gap: 8px; }
-.nav-link { background: transparent; border: 1px solid transparent; border-radius: 7px; color: #dbe7f8; cursor: pointer; padding: 8px 12px; }
-.nav-link:hover, .nav-link.active { background: #29466e; color: #fff; }
-main { flex: 1; margin: 0 auto; max-width: 1120px; padding: 72px 24px; width: 100%; }
-.hero-grid { align-items: start; display: grid; gap: 36px; grid-template-columns: minmax(0, 1.6fr) minmax(240px, .8fr); }
-h1 { font-size: clamp(2.5rem, 6vw, 5rem); letter-spacing: -.055em; line-height: .98; margin: 12px 0 22px; max-width: 760px; }
-h2 { font-size: clamp(1.7rem, 3vw, 2.6rem); letter-spacing: -.035em; margin: 6px 0 14px; }
-p { line-height: 1.65; }
-.lead { color: #536176; font-size: 1.15rem; max-width: 680px; }
-.eyebrow { color: #4f6f9f; font-size: .76rem; font-weight: 800; letter-spacing: .12em; margin: 0; text-transform: uppercase; }
-.status-card, .workspace-card { background: #fff; border: 1px solid #dfe5ee; border-radius: 16px; box-shadow: 0 18px 50px rgba(18, 35, 63, .07); padding: 28px; }
-.status-card { margin-top: 18px; }
-.status { border-radius: 99px; display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .08em; padding: 6px 10px; }
-.status-scaffold { background: #fff1d6; color: #8a5a00; }
-.status-planned { background: #e9e4ff; color: #5b43a5; }
-.status-baseline { background: #dff5e8; color: #17683b; }
-.status-available { background: #dceffd; color: #15557a; }
-.workspace-card { margin: 10px auto; max-width: 820px; }
-.section-heading { align-items: start; display: flex; gap: 20px; justify-content: space-between; }
-.workflow-list { color: #536176; line-height: 1.9; padding-left: 24px; }
-.notice { background: #f7f8fa; border-left: 3px solid #8ea8ca; color: #536176; padding: 12px 16px; }
-.metric-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.metric-list span { background: #eef3f9; border-radius: 8px; color: #29466e; padding: 10px 12px; }
-footer { color: #7a8799; font-size: .85rem; padding: 24px; text-align: center; }
-@media (max-width: 720px) { .topbar { align-items: flex-start; flex-direction: column; gap: 16px; } .hero-grid { grid-template-columns: 1fr; } main { padding-top: 48px; } }
+main { margin: 0 auto; max-width: 56rem; padding: 1.5rem clamp(1rem, 4vw, 3rem) 4rem; }
+header { border-bottom: 2px solid var(--ink); padding: .5rem 0 .8rem; }
+.brand { font-weight: 750; font-size: 1.4rem; letter-spacing: -.04em; }
+h1, h2, blockquote { font-family: "Source Serif 4", Georgia, serif; }
+h1 { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.12; margin: 2.5rem 0 .65rem; }
+.intro { margin: 0 0 1.5rem; color: var(--muted); line-height: 1.6; }
+form, article { padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--line); background: var(--paper); }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: .6rem; }
+label { font-weight: 650; }
+label:not(:first-child) { margin-top: .8rem; }
+input, button { font: inherit; }
+input { width: 100%; min-width: 0; }
+input[type="search"] { padding: .7rem; border: 1px solid var(--line); border-radius: .2rem; }
+button { justify-self: start; margin-top: .5rem; padding: .7rem 1.2rem; border: 0; background: var(--ink); color: var(--paper); border-radius: .2rem; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #1075b3; outline-offset: 2px; }
+small { color: var(--muted); }
+h2 { font-size: 1.7rem; margin-top: 2rem; }
+article { margin: .7rem 0; border-left: 3px solid #5c849e; }
+blockquote { margin: 0 0 1rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+a { color: #16597e; text-underline-offset: .2em; }
+.error { color: #923a2f; }

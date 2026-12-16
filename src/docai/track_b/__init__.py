@@ -1,4 +1,4 @@
-"""Thành viên B: VLM prompt/parser; inference hiện là SCAFFOLD."""
+"""Các thành phần thử nghiệm cho VLM và bộ đọc kết quả."""
 
 from docai.track_b.parser import VLMDocumentParser
 

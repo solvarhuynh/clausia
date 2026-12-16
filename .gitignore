@@ -28,9 +28,8 @@ wheels/
 .ipynb_checkpoints
 */.ipynb_checkpoints/*
 
-# Data directories (keep placeholders and the raw-data guide)
+# Raw data is local. Track only the data guide.
 data/raw/*
-!data/raw/.gitkeep
 !data/raw/README.md
 data/processed/*
 !data/processed/.gitkeep

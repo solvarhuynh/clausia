@@ -1,0 +1,12 @@
+# Chọn bài toán từ JD
+
+**JD mục tiêu là AI Software Engineer tại Legora, Stockholm.** Legora làm phần mềm AI cho công việc pháp lý. JD mô tả “document upload, processing, retrieval, citations, and long-context reasoning”, yêu cầu đưa tính năng đến người dùng và đánh giá cách truy xuất. DocAI chọn một việc cụ thể trong chuỗi đó. Người rà hợp đồng nhập cụm từ như *termination notice*, xem đoạn liên quan và mở trang nguồn để kiểm tra trước khi ký. [JD của Legora](https://jobs.ashbyhq.com/legora/f81a4b5e-7ef3-4946-a147-f6c0645e98ca)
+
+## Yêu cầu đối chiếu từ các vị trí khác
+
+- **Bosch, [R&D] AI Engineer (focus AI Agent), An Khánh, Việt Nam.** Nhóm R&D cần Python, ML/DL, đánh giá model và tích hợp pipeline hiểu tài liệu, trong đó có PDF và bản scan. Phần giao nhau với DocAI là đọc PDF và đưa kết quả vào ứng dụng. OCR cho trang scan là bước tiếp theo khi có dữ liệu đánh giá. [JD của Bosch](https://jobs.smartrecruiters.com/BoschGroup/744000129087789--r-d-ai-engineer-focus-ai-agent-)
+- **Harvey, Research Engineer / Scientist, Data & Evals, New York.** Công ty làm nền tảng AI pháp lý. JD đòi hỏi Python, xây pipeline dữ liệu và đánh giá theo công việc của luật sư, đặc biệt là “provenance, coverage, and safeguards against contamination”. Với DocAI, bằng chứng cần có là tập câu hỏi đã xác minh nguồn, tách theo hợp đồng và phân tích lần truy xuất sai. [JD của Harvey](https://jobs.ashbyhq.com/harvey/46912896-5a97-4955-ae27-1b110b3487ec)
+- **Reducto, Machine Learning Engineer, San Francisco.** Sản phẩm chuyển tài liệu doanh nghiệp thành dữ liệu có cấu trúc. JD gắn pipeline dữ liệu, đánh giá model và tích hợp vào sản phẩm. DocAI có thể minh họa bằng việc chạy cùng một bộ truy xuất trong API và lệnh đánh giá, rồi thử thay đúng một thành phần. [JD của Reducto](https://jobs.ashbyhq.com/reducto/aac35219-c38c-4490-8050-cee52e7dcf6b)
+- **LlamaIndex, Member of Technical Staff, Applied Research, San Francisco.** Nhóm hiểu tài liệu nhiều trang yêu cầu Python/PyTorch, đánh giá mô hình nền và cải tiến theo chỉ tiêu hiệu năng. Với DocAI, một thí nghiệm DL phù hợp là đo xem reranker có tìm lại được các điều khoản diễn đạt khác truy vấn, cùng chi phí độ trễ của cải tiến đó. [JD của LlamaIndex](https://jobs.ashbyhq.com/llamaindex/5ef32675-090d-4eb2-bca0-ddb6fbde0215)
+
+Đọc mô tả công việc trên trang tuyển dụng của doanh nghiệp ngày 16/12/2026. Mẫu gồm các vị trí có kinh nghiệm, dùng để chọn kỹ năng và sản phẩm portfolio. Phạm vi đã triển khai và tiêu chí hoàn thành từng thí nghiệm được ghi trong [roadmap](roadmap.md).

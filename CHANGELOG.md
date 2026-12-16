@@ -1,5 +1,16 @@
 # Nhật ký DocAI và bàn giao phiên sau
 
+## 16/12/2026 — Làm việc trên main
+
+- Người duy trì chọn dùng một nhánh `main`. Đưa phần tái cấu trúc và tra cứu hợp đồng lên `main`, dọn các nhánh A/B và nhánh tái cấu trúc sau khi xác minh lịch sử đã nằm trong `main`.
+
+## 16/12/2026 — Luồng tra cứu hợp đồng cho dự án cá nhân
+
+- Gộp ba kế hoạch phân công A/B thành [một roadmap](docs/roadmap.md). Xem [JD mục tiêu và các vị trí đối chiếu](docs/job-fit.md) để biết lý do ưu tiên truy xuất có dẫn nguồn.
+- Thay các trang mô tả dự kiến bằng màn hình tìm điều khoản trong PDF/TXT. Thêm bộ đọc tài liệu, baseline BM25, API tìm kiếm và CLI đánh giá theo đoạn tham chiếu. Giữ nguyên giao diện parse cũ cho caller hiện có.
+- Kiểm tra trên Windows bằng 19 test Python, bản build frontend và Edge với hợp đồng minh họa. Đã chạy luồng tải TXT/PDF, mở PDF gốc tại `#page=2` và tìm từ khóa vắng mặt. CLI đánh giá đã chạy trên hai câu hỏi tự viết.
+- Việc tiếp theo là xác minh quyền dùng CUAD, chọn tập validation tách theo hợp đồng và rà thủ công trích đoạn/trang trước khi đo hoặc chọn model. Các ghi chép ngày 02–03/12 bên dưới mô tả cấu trúc và phân công ở thời điểm đó.
+
 Tài liệu này ghi lại **những gì đã kiểm chứng trong repo** và việc còn phải làm.
 Mốc kiểm tra: **02/12/2026 (Asia/Bangkok)**. Trước khi tiếp tục, đọc
 [AGENTS.md](AGENTS.md), [README.md](README.md),
@@ -69,7 +80,7 @@ trạng thái dưới đây chỉ là ảnh chụp tại thời điểm ghi.
 ## 02/12/2026 — điều chỉnh thứ tự nghiên cứu Track B, chưa commit
 
 - Người dùng **chưa chọn model/checkpoint/kích thước**. Bỏ yêu cầu bắt đầu với
-  Qwen2.5-VL-3B-Instruct trong [plan Track B](docs/tasks/track-b.md); checkpoint
+  Qwen2.5-VL-3B-Instruct trong plan Track B tại thời điểm đó; checkpoint
   này chỉ còn là ví dụ kỹ thuật có điều kiện, không phải default. Đã đối chiếu
   model card chính thức: có các thế hệ nhận ảnh mới hơn như Qwen3-VL, Qwen3.5
   và Qwen3.8; tên mới hơn không chứng minh phù hợp DocAI hơn.
@@ -118,8 +129,7 @@ trạng thái dưới đây chỉ là ảnh chụp tại thời điểm ghi.
 - Chưa có ground truth/split được xác minh, real model output hoặc benchmark.
   A0, B0, D0 là **audit snapshot `PASS`** trong plan, không phải pipeline hay
   data acquisition `PASS`. Xem trạng thái task cụ thể trong
-  [kế hoạch chung](docs/tasks/shared.md), [Track A](docs/tasks/track-a.md),
-  [Track B](docs/tasks/track-b.md).
+  ba kế hoạch cũ của giai đoạn có hai người thực hiện.
 
 ## Bàn giao: thứ tự việc tiếp theo
 
@@ -242,3 +252,11 @@ bỏ khỏi repo sau khi tải dataset.
   đang dùng, không được phân loại là file dư.
 - Validation: `git diff --check`; chưa chạy test suite, model, API trả phí/GPU,
   chưa commit hoặc push.
+
+## 03/12/2026 — sắp xếp raw CUAD v1
+
+- Gom dữ liệu cục bộ vào `data/raw/contracts/CUAD_v1/` theo mục đích: `documents/pdf/`, `documents/text/`, `annotations/` và `documentation/`. Giữ nguyên thư mục Part và tên file upstream bên trong các nhóm tài liệu.
+- Đổi tên `CUAD_v1.json` thành `annotations/squad_annotations.json`; chuyển CSV và 28 báo cáo Excel nhãn vào `annotations/`; giữ README/datasheet upstream trong `documentation/upstream_files/`.
+- So sánh `master_clauses.csv` và `master_clauses.xlsx`: cùng kích thước 511×83; sau chuẩn hóa ngày còn 9 ô answer khác nhau do CSV giữ khoảng trắng mà XLSX đã trim. Upstream đề xuất CSV làm điểm bắt đầu. Đề xuất bỏ XLSX dư, nhưng lệnh xóa bị automatic approval review chặn; không thử cách khác. File còn tại `annotations/master_clauses.xlsx` để người dùng tự xóa nếu không cần.
+- Sau khi sắp xếp: 510 PDF, 200 TXT, 28 category report XLSX; 743 file / 159.145.956 bytes gồm bản XLSX thay thế. Không chia split, không tạo processed data; raw data bị Git ignore.
+- Cập nhật `data/raw/README.md` với cây thư mục, vai trò file và trạng thái xác minh. `git diff --check` PASS; không chạy test/inference/benchmark, không commit/push.
