@@ -1,5 +1,53 @@
 # Nhật ký DocAI và bàn giao phiên sau
 
+## 16/12/2026 — Tải ContractNER theo yêu cầu
+
+- Tải bốn file nguồn từ `agilelab-org/ContractNER_Dataset` ở revision
+  `d892bd10ddc9b06de6382e940cb3fec9ad35de17` vào
+  `data/raw/datasets/contract_ner/`, tổng 5.891.400 byte. Giữ nguyên README,
+  labels và hai JSONL; kiểm tra size, Git blob SHA-1 với upstream và SHA-256.
+- Đếm thực tế 3.241 train + 158 test = 3.399 đoạn, 8.173 entity annotations,
+  18 loại nhãn. Card ghi 3.240 đoạn, không khớp payload; cập nhật README và
+  inventory theo file thật, không sửa card gốc.
+- Mọi span trong miền token hợp lệ. Test có một ID lặp; 12 ID xuất hiện ở cả
+  hai split nhưng không có text giống hệt nhau giữa train/test. Chưa kiểm tra
+  gần trùng, nguồn hợp đồng hay chất lượng ground truth.
+- Bổ sung bốn dòng ContractNER và bỏ ba dòng ZIP không còn tại path cũ khỏi
+  manifest (còn 1.522 file hiện diện); giữ metadata archive như lịch sử trong
+  inventory. Payload tiếp tục bị Git ignore. ZIP và thư mục review của phiên
+  trước không còn tại các path cũ; phiên này không xóa hoặc khôi phục chúng.
+- Không cài thêm thư viện, train, inference, dùng paid API/GPU, commit/push.
+
+## 16/12/2026 — Kiểm kê và sắp xếp dữ liệu hợp đồng
+
+- Hoàn thành audit cấu trúc và toàn vẹn dữ liệu (Level 5), phục vụ mốc 2 của
+  [roadmap](docs/roadmap.md). Chuyển ba ZIP gốc vào `data/raw/archives/` và CUAD
+  vào `data/raw/datasets/cuad/`; giải nén có chọn lọc ACORD, ContractNLI, MAUD
+  vào các thư mục dataset riêng, giữ nguyên raw và split upstream.
+- Giữ 1.518 file dataset và ba archive. Kiểm tra SHA-256 mọi file giữ lại và
+  bảo toàn byte dữ liệu có trước task. Không xóa vĩnh viễn: một workbook CUAD
+  1.025.929 byte chuyển vào thư mục chờ xem xét; lịch sử tại
+  [kiểm kê](data/raw/DATA_INVENTORY.md).
+  CSV có khác cách biểu diễn nên không gọi là bản sao hoàn toàn của XLSX.
+- Ba member vẫn trong ZIP: workbook ACORD tùy chọn, datasheet MAUD thay thế,
+  và PDF ContractNLI của train ID 350 có thành phần path `T:` không an toàn
+  trên Windows. Text/nhãn tài liệu này vẫn giữ trong JSON; chưa tự đổi tên nguồn.
+- Thêm [kiểm kê](data/raw/DATA_INVENTORY.md), [manifest](data/raw/manifest.csv),
+  viết lại [README dữ liệu](data/raw/README.md), cập nhật bảng dataset ở README
+  chính. ContractNER (`agilelab-org/ContractNER_Dataset`) chỉ được đọc card và
+  metadata; chưa chạy `load_dataset`, chưa tải payload.
+- Phát hiện bốn nhóm file có byte trùng nhưng ID nguồn khác nên giữ lại. Một
+  cặp ContractNLI thuộc train/test (ID 391/395). MAUD có 152 mã hợp đồng main
+  trong cả ba split, trái mô tả gom theo hợp đồng của tài liệu đi kèm. CUAD có
+  200/510 TXT theo số upstream công bố và bốn title cần mapping tên PDF.
+- Bổ sung Git ignore cho interim/review, mở ngoại lệ track inventory/manifest
+  và README review. Validation toàn vẹn, manifest, Git ignore, link nội bộ và
+  whitespace: PASS; ground truth trang và chất lượng retrieval: NOT RUN.
+- Tiếp theo: người duy trì rà ứng viên xóa; xác minh quyền nguồn, gom hợp đồng
+  trùng/gần trùng và mapping span → trang trên một nhóm CUAD nhỏ trước khi
+  tạo tập đánh giá ngoài raw. Không thay app/test/examples, không train,
+  inference, dùng paid API/GPU, tải thêm dataset hoặc commit/push trong task này.
+
 ## 16/12/2026 — Làm việc trên main
 
 - Người duy trì chọn dùng một nhánh `main`. Đưa phần tái cấu trúc và tra cứu hợp đồng lên `main`, dọn các nhánh A/B và nhánh tái cấu trúc sau khi xác minh lịch sử đã nằm trong `main`.

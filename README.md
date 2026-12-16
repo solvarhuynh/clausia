@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="frontend/banner.svg" alt="DocAI" width="100%">
+  <img src="frontend/assets/banner.svg" alt="DocAI" width="60%">
 </p>
 
 <p align="center"><strong>Trợ lý rà soát hợp đồng trước khi ký</strong></p>
@@ -51,6 +51,10 @@ Hai câu hỏi minh họa kiểm tra cách chạy. Để đo chất lượng, th
 | STT | Dataset | Nội dung |
 | --- | --- | --- |
 | 1 | [CUAD v1](https://huggingface.co/datasets/theatticusproject/cuad/tree/main/CUAD_v1) | Hợp đồng thương mại tiếng Anh với 41 nhóm điều khoản. |
+| 2 | [ACORD](https://www.atticusprojectai.org/acord) | Truy vấn, đoạn điều khoản và điểm liên quan cho nghiên cứu xếp hạng. |
+| 3 | [ContractNLI](https://stanfordnlp.github.io/contract-nli/) | Thỏa thuận bảo mật, nhãn suy luận và trích đoạn bằng chứng. |
+| 4 | [MAUD v1](https://www.atticusprojectai.org/maud) | Hợp đồng sáp nhập, câu hỏi và nhãn đọc hiểu. |
+| 5 | [ContractNER](https://huggingface.co/datasets/agilelab-org/ContractNER_Dataset) | 3.399 đoạn hợp đồng tiếng Anh, gán nhãn 18 loại thực thể. |
 
 Dữ liệu tải về nằm ngoài Git. [Cấu trúc dữ liệu cục bộ](data/raw/README.md)
 

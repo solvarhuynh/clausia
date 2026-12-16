@@ -28,11 +28,16 @@ wheels/
 .ipynb_checkpoints
 */.ipynb_checkpoints/*
 
-# Raw data is local. Track only the data guide.
+# Keep raw payloads and generated data local; track audit documentation.
 data/raw/*
 !data/raw/README.md
+!data/raw/DATA_INVENTORY.md
+!data/raw/manifest.csv
+data/interim/*
 data/processed/*
 !data/processed/.gitkeep
+data/_review_delete/*
+!data/_review_delete/README.md
 
 # Testing and Pytest
 .pytest_cache/
