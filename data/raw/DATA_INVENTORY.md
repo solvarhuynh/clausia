@@ -1,15 +1,49 @@
 # Kiểm kê dữ liệu hợp đồng
 
-Ngày kiểm tra: **16/12/2026**. Phạm vi: dữ liệu cục bộ, annotation và tài liệu
-đi kèm; giữ metadata ba ZIP từ lần audit trước. Đã bổ sung ContractNER theo yêu
-cầu tải tiếp của người duy trì, kiểm tra trực tiếp payload ở revision cố định.
+Ngày kiểm tra gần nhất: **17/12/2026**. Phạm vi: dữ liệu cục bộ, annotation và
+tài liệu đi kèm; giữ metadata ba ZIP từ lần audit trước. ContractNER đã tải ở
+revision cố định. Cấu trúc trong mỗi dataset đã được chuẩn hóa theo chức năng.
 
 **Đã kiểm tra:** cấu trúc, số lượng, schema, tham chiếu ID, điều kiện hợp lệ
 của span, split, SHA-256 và quy tắc Git ignore. Đây chưa phải xác minh ground
 truth bằng con người hay đánh giá chất lượng BM25/model. Không tạo split mới,
-sửa raw, train hoặc chạy inference.
+sửa nội dung file nguồn, train hoặc chạy inference.
 
-## 1. Trước và sau sắp xếp
+## 0. Cấu trúc hiện tại — 17/12/2026
+
+Mỗi dataset dùng `documents/`, `annotations/`, `documentation/` khi có dữ
+liệu tương ứng. [README](README.md) ghi cây thư mục đầy đủ. Thay đổi lần này:
+
+| Dataset | Sắp xếp bên trong |
+| --- | --- |
+| ACORD | Corpus vào `documents/`; query, biến thể query và `qrels/` vào `annotations/`; README vào `documentation/readme.docx`. |
+| ContractNER | JSONL và `labels.json` vào `annotations/`; card vào `documentation/readme.md`. |
+| ContractNLI | Nguồn vào `documents/pdf/`, `text/`, `html/`; JSON split vào `annotations/`; README, LICENSE và TERMS vào `documentation/`. |
+| CUAD | 510 PDF và 200 TXT đặt trực tiếp trong `documents/pdf/`, `documents/text/`; bỏ các lớp Part/loại hợp đồng. Giữ CSV/JSON trong `annotations/`, 28 XLSX trong `category_reports/` với tên snake_case; rút gọn tài liệu hướng dẫn thành `documentation/readme.txt`, `datasheet.pdf`. |
+| MAUD | 152 TXT vào `documents/text/`; ba CSV vào `annotations/`; README/datasheet vào `documentation/` với tên ngắn. |
+
+`valid.tsv` (ACORD), `dev.json` (ContractNLI) và `MAUD_dev.csv` (MAUD) được đổi
+tên thành `validation.*`. Hai CSV còn lại của MAUD đổi thành `train.csv` và
+`test.csv`. Giữ nguyên từng dòng, ID và thành viên split upstream; không suy
+ra rằng split đã độc lập theo hợp đồng từ việc đổi tên này.
+
+**Kết quả:** di chuyển/đổi tên 1.520 file; hai annotation tổng của CUAD giữ
+path. Gỡ 72 thư mục cũ đã rỗng; không xóa file nguồn. Giữ đủ **1.522 file,
+437.913.093 byte**, SHA-256 khớp toàn bộ trước/sau. Manifest thêm
+`pre_cleanup_path` cho mapping path trước/sau; các cột provenance cũ giữ nguyên.
+
+Không phát hiện cache, file tải dở hay bản sao dư có thể xóa an toàn. Bốn
+nhóm hash trùng vẫn giữ vì có ID/annotation riêng. 28 XLSX CUAD là báo cáo
+nhãn theo nhóm, chưa chứng minh tương đương hoàn toàn với CSV/JSON nên giữ
+để đối chiếu. Giấy phép, README và datasheet được gom lại thay vì xóa.
+
+Tên file hợp đồng được giữ nguyên. Với ContractNLI, `file_name` vẫn là tên
+nguồn upstream; lấy basename và tra trong nhóm định dạng của `documents/`.
+Các loader dùng cây thư mục upstream cần nhận path cục bộ mới. Repo hiện chưa
+có loader đọc trực tiếp năm dataset này; luồng upload và fixture dùng path
+đầu vào riêng.
+
+## 1. Lịch sử lần sắp xếp đầu — 16/12/2026
 
 Trước task, `data/raw/` có ba ZIP ở ngay thư mục gốc, README và
 `contracts/CUAD_v1/` gồm 743 file, tổng 159.145.956 byte. `data/processed/`
@@ -135,7 +169,7 @@ Principal Life Insurance Company - Broker Dealer Marketing and Servicing Agreeme
 ```
 
 - **Giấy phép:** phần LICENSE trong
-  `documentation/upstream_files/CUAD_v1_README.txt` ghi CC BY 4.0, cho dùng
+  `documentation/readme.txt` ghi CC BY 4.0, cho dùng
   thương mại/phi thương mại với nghĩa vụ attribution. Upstream không bảo đảm
   giấy phép của từng hợp đồng gốc và dẫn thêm privacy policy/disclaimer;
   quyền tái phân phối từng tài liệu gốc cần kiểm tra theo mục đích sử dụng.
@@ -153,11 +187,12 @@ Principal Life Insurance Company - Broker Dealer Marketing and Servicing Agreeme
   lệ phục vụ soạn thảo, không phải hợp đồng bảo hiểm chỉ vì tên ACORD.
 - **Archive / path:** `ACORD Dataset & ReadMe.zip` →
   `data/raw/datasets/acord/`.
-- **Schema:** `corpus.jsonl` có 3.931 dòng `_id,text`;
-  `queries.jsonl` có 114 dòng `_id,text,metadata`; `qrels/*.tsv` ánh xạ query ID
+- **Schema:** `documents/corpus.jsonl` có 3.931 dòng `_id,text`;
+  `annotations/queries.jsonl` có 114 dòng `_id,text,metadata`;
+  `annotations/qrels/*.tsv` ánh xạ query ID
   và clause ID sang score. Điểm **0–4** tương ứng xếp hạng **1–5 sao** của
-  chuyên gia, không phải xác suất. Giữ cả bảng biến thể độ dài truy vấn trong
-  `supplemental materials/`.
+  chuyên gia, không phải xác suất. Giữ cả bảng biến thể độ dài truy vấn ở
+  `annotations/query_variants.tsv`.
 
 | Split upstream | Số query | Dòng qrels |
 | --- | ---: | ---: |
@@ -172,7 +207,7 @@ qrels tìm được trong query/corpus. Điều này chưa chứng minh các đi
 
 - **Trang / evidence:** qrels là nhãn liên quan theo clause; không có PDF,
   số trang, character offset hay mapping sang hợp đồng gốc.
-- **Giấy phép:** `ACORD readme.docx` ghi CC BY 4.0, cho thương mại/phi thương
+- **Giấy phép:** `documentation/readme.docx` ghi CC BY 4.0, cho thương mại/phi thương
   mại với attribution. Không thấy LICENSE riêng hoặc bảo đảm quyền đối với
   từng nguồn hợp đồng; quyền nguồn cần kiểm tra thêm trước khi tái phân phối.
 - **Khuyến nghị:** giữ để nghiên cứu ranking; định nghĩa rõ ngưỡng relevance
@@ -207,7 +242,8 @@ hiện **một cặp nội dung trùng ở train/test**, chi tiết ở mục 9.
 split độc lập chỉ vì ID khác nhau. Chưa rà annotation bằng con người hoặc ánh
 xạ JSON text sang số trang vật lý của PDF.
 
-- **Giấy phép:** `LICENSE`, `TERMS` và README ghi CC BY 4.0; thương mại được
+- **Giấy phép:** `LICENSE`, `TERMS` và `readme.md` trong `documentation/` ghi
+  CC BY 4.0; thương mại được
   phép theo giấy phép với attribution. TERMS có điều khoản về website bên thứ
   ba và khiếu nại bản quyền; không suy ra giấy phép bao phủ mọi quyền nguồn.
 - **Khuyến nghị:** giữ cho NLI và nghiên cứu evidence. Nếu chuyển thành câu hỏi
@@ -243,7 +279,7 @@ tổng quát hóa sang hợp đồng mới. Xem thêm cặp TXT trùng ở mục
 
 - **Trang / evidence:** TXT và đoạn trong CSV, không có PDF, số trang hoặc
   character offset tường minh để kiểm tra thao tác mở trang gốc.
-- **Giấy phép:** `MAUD v1 README.docx` và `Datasheet for MAUD v1.docx` ghi
+- **Giấy phép:** `documentation/readme.docx` và `documentation/datasheet.docx` ghi
   CC BY 4.0, cho dùng thương mại/phi thương mại với attribution; upstream không
   bảo đảm quyền của hợp đồng/deal-point text bên dưới. Quyền nguồn vẫn cần rà.
 - **Khuyến nghị:** giữ cho nghiên cứu đọc hiểu/phân loại; chưa ưu tiên cho
@@ -256,8 +292,10 @@ tổng quát hóa sang hợp đồng mới. Xem thêm cặp TXT trùng ở mục
   `d892bd10ddc9b06de6382e940cb3fec9ad35de17`; `lastModified` 23/06/2026.
   Code ví dụ trong card còn dẫn alias khác; giữ ID người dùng cung cấp.
 - **Path / dung lượng:** `data/raw/datasets/contract_ner/`, bốn file gốc tổng
-  **5.891.400 byte**, khoảng 5,62 MiB. Không có ZIP; tải trực tiếp `README.md`,
-  `labels.json`, `data/train.jsonl`, `data/test.jsonl`. Không lấy `.gitattributes`
+  **5.891.400 byte**, khoảng 5,62 MiB. Không có ZIP; các path tải trực tiếp là
+  `README.md`, `labels.json`, `data/train.jsonl`, `data/test.jsonl`. Hiện tại
+  README nằm ở `documentation/readme.md`; ba file còn lại trong `annotations/`.
+  Không lấy `.gitattributes`
   vì đây là cấu hình lưu trữ upstream, không cần để đọc dataset.
 - **Ngôn ngữ / nguồn:** card mô tả các đoạn hợp đồng tiếng Anh từ SEC EDGAR;
   chưa đối chiếu từng đoạn với hợp đồng gốc.
@@ -280,6 +318,8 @@ tổng quát hóa sang hợp đồng mới. Xem thêm cặp TXT trùng ở mục
   từng file với metadata Hugging Face ở revision trên trước khi chuyển sang
   path cuối. SHA-256 từng file được ghi trong manifest. URL nguồn có dạng
   `https://huggingface.co/datasets/agilelab-org/ContractNER_Dataset/resolve/<revision>/<path-tương-đối-trong-dataset>`.
+  Lấy path upstream từ `pre_cleanup_path` trong manifest, bỏ tiền tố
+  `data/raw/datasets/contract_ner/`, để tái lập URL sau khi đổi tên cục bộ.
 - **Giấy phép:** card khai báo Apache 2.0, cho dùng thương mại theo điều kiện
   giấy phép. Không thấy LICENSE riêng trong cây công bố; quyền của hợp đồng
   nguồn là **Unknown – requires verification**. Chưa xác nhận quyền tái phân
@@ -341,7 +381,8 @@ workbook chờ xem xét hoặc ba member chưa giải nén.
 | `path` | Đường dẫn tương đối từ gốc repo |
 | `format`, `size_bytes`, `sha256` | Định dạng, số byte và SHA-256 của file hiện tại |
 | `source_archive`, `archive_member` | Path ZIP dùng khi giải nén và member gốc (provenance lịch sử, ZIP không còn tại path cũ); trống với nguồn tải trực tiếp |
-| `previous_path` | Path trước khi di chuyển đối với file có sẵn; trống với file mới giải nén hoặc tải trực tiếp |
+| `previous_path` | Path lịch sử trước lần audit đầu đối với file có sẵn; trống với file mới giải nén hoặc tải trực tiếp |
+| `pre_cleanup_path` | Path ngay trước lần chuẩn hóa bên trong dataset ngày 17/12/2026; ánh xạ một-một sang `path` hiện tại, kể cả hai file giữ nguyên vị trí |
 
 Đã đối chiếu manifest với mọi file payload cuối cùng, kiểm tra đường dẫn duy
 nhất, kích thước/hash và nguồn giải nén. Toàn bộ file dữ liệu cũ được bảo toàn
@@ -350,6 +391,17 @@ Raw payload và archive bị Git ignore; README, inventory và manifest được
 track. Quy tắc review vẫn giữ nguyên cho dữ liệu review tương lai. Đầu ra dưới
 `interim/`, `processed/` cũng bị ignore,
 giữ ngoại lệ `.gitkeep` hiện có.
+
+Lần chuẩn hóa ngày 17/12/2026 đối chiếu toàn bộ manifest với snapshot Git
+`67435b3`: đủ 1.522 nguồn, 1.520 path thay đổi, size/SHA-256 và các cột
+provenance cũ giữ nguyên. Kiểm tra lại số dòng split, ID query/corpus của
+ACORD, tham chiếu TXT của MAUD và biên token span ContractNER. ContractNLI
+ánh xạ được 606 nguồn; PDF ID 350 vẫn thiếu như đã ghi từ trước. CUAD giữ
+510 PDF, 200 TXT và 13.823 answer span khớp context; bốn title cần mapping
+và phần TXT thiếu vẫn là giới hạn ở mục 4. Các file DOCX/XLSX qua kiểm tra
+ZIP CRC. Đủ 1.522 payload bị Git ignore, 29 link nội bộ tồn tại và diff
+không có lỗi khoảng trắng. Kết quả xác nhận sắp xếp file; chất lượng nhãn
+và benchmark: **NOT RUN**.
 
 Validation dùng đọc JSON/CSV/TSV/DOCX/PDF tài liệu hướng dẫn, SHA-256, đối chiếu
 member ZIP, `git check-ignore --no-index --stdin`, kiểm tra link nội bộ và

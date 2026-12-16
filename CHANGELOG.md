@@ -1,5 +1,29 @@
 # Nhật ký DocAI và bàn giao phiên sau
 
+## 17/12/2026 — Chuẩn hóa bên trong từng dataset
+
+- Gom dữ liệu của cả năm bộ vào `documents/`, `annotations/`, `documentation/`
+  theo vai trò; không tạo nhóm rỗng. ContractNER giữ text/nhãn chung trong
+  JSONL, không tách hoặc sinh bản sao text.
+- Làm phẳng các lớp Part/loại hợp đồng của CUAD: 510 PDF và 200 TXT nằm trực
+  tiếp trong thư mục định dạng. ContractNLI tách nguồn thành `pdf/`, `text/`,
+  `html/`; MAUD gom 152 TXT vào `documents/text/`.
+- Rút gọn tên README/datasheet, đổi 28 tên báo cáo CUAD sang snake_case.
+  `dev`/`valid` thống nhất thành `validation`; bỏ tiền tố `MAUD_` ở CSV.
+  Tên hợp đồng, nội dung và thành viên từng split upstream giữ nguyên.
+- Di chuyển/đổi tên 1.520 file; bỏ 72 thư mục cũ đã rỗng. Không phát hiện
+  cache/file tải dở hoặc file nguồn dư có thể xóa an toàn. Giữ 28 XLSX CUAD
+  để đối chiếu nhãn và bốn nhóm hợp đồng trùng hash có ID tham chiếu riêng.
+- Cập nhật [README dữ liệu](data/raw/README.md),
+  [kiểm kê](data/raw/DATA_INVENTORY.md) và [manifest](data/raw/manifest.csv);
+  thêm `pre_cleanup_path` để tra tên/vị trí trước lần chuẩn hóa.
+- Kiểm tra size/SHA-256 đủ 1.522 file (437.913.093 byte) với manifest trước
+  thay đổi, định dạng/số dòng split, tham chiếu nguồn, Git ignore, link nội
+  bộ và whitespace. Dữ liệu nguồn nằm ngoài Git; không chia lại tập.
+- Việc tiếp theo giữ theo [mốc 2](docs/roadmap.md): xác minh quyền nguồn,
+  mapping span/trang và trùng/gần trùng theo hợp đồng trước khi chuẩn bị tập
+  đánh giá ngoài raw. Chưa chạy benchmark/model trong task sắp xếp này.
+
 ## 16/12/2026 — Tải ContractNER theo yêu cầu
 
 - Tải bốn file nguồn từ `agilelab-org/ContractNER_Dataset` ở revision
