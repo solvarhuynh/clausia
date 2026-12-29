@@ -1,4 +1,4 @@
-"""HTTP API: tìm trên hợp đồng người dùng gửi lên."""
+"""HTTP API: tìm và hỏi trên hợp đồng người dùng gửi lên."""
 
 from functools import lru_cache
 from pathlib import Path
@@ -7,10 +7,12 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 
 from clausia import config
+from clausia.generation.answer import answer_question
+from clausia.generation.client import LLMClient, LLMError, OpenAICompatibleClient
 from clausia.ingest.chunking import split_passages
 from clausia.ingest.reader import MAX_BYTES, DocumentError, read_pages
 from clausia.retrieval.bm25 import BM25Index
-from clausia.types import SearchResult, SourcePage
+from clausia.types import Answer, SearchResult, SourcePage
 
 app = FastAPI(title=config.API_TITLE, version=config.API_VERSION)
 
@@ -31,6 +33,10 @@ def load_contract(file: Annotated[UploadFile, File()]) -> tuple[list[SourcePage]
         return _load(suffix, file.file.read(MAX_BYTES + 1))
     except DocumentError as exc:
         raise HTTPException(exc.status_code, str(exc)) from exc
+
+
+def get_llm() -> LLMClient:
+    return OpenAICompatibleClient()
 
 
 Contract = Annotated[tuple[list[SourcePage], BM25Index], Depends(load_contract)]
@@ -62,3 +68,19 @@ def search_contract(
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return SearchResult(matches=matches, **_page_info(pages))
+
+
+@app.post("/contracts/ask", tags=["contracts"])
+def ask_contract(
+    contract: Contract,
+    question: Annotated[str, Form(min_length=1, max_length=500)],
+    llm: Annotated[LLMClient, Depends(get_llm)],
+) -> Answer:
+    pages, index = contract
+    try:
+        result = answer_question(question, index, llm)
+    except LLMError as exc:
+        raise HTTPException(exc.status_code, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return result.model_copy(update=_page_info(pages))
