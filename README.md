@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="frontend/assets/banner.svg" alt="DocAI" width="60%">
+  <img src="frontend/assets/banner.svg" alt="Clausia" width="60%">
 </p>
 
 <p align="center"><strong>Trợ lý rà soát hợp đồng trước khi ký</strong></p>
@@ -11,11 +11,24 @@
   <img alt="API: FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&amp;logoColor=white">
 </p>
 
-## Tìm điều khoản trong hợp đồng
+## Clausia làm gì
 
-DocAI giúp người đọc tìm lại câu chữ cần kiểm tra trước khi ký. Chọn một hợp đồng, nhập cụm từ như `governing law` hoặc `thời hạn báo trước`, rồi mở trích đoạn trong ngữ cảnh. Kết quả PDF có liên kết đến trang gốc. TXT hiển thị vị trí ký tự.
+Clausia giúp bạn đọc lại hợp đồng trước khi ký. Tải lên một PDF hoặc TXT rồi:
 
-Bản hiện tại chạy cục bộ trên CPU. BM25 xếp hạng đoạn theo từ trong truy vấn. PDF cần có lớp văn bản. Với PDF hỗn hợp, giao diện liệt kê trang cần OCR. Các hướng thử OCR/VLM và đánh giá trên hợp đồng thật được ghi trong [lộ trình](docs/roadmap.md).
+- **Tìm từ khóa** như `governing law` để xem các đoạn liên quan, được tô ngay trên trang hợp đồng.
+- **Đặt câu hỏi** như "How much notice is required to terminate?". Câu trả lời đi kèm trích dẫn đã đối chiếu với hợp
+  đồng; nếu không trích dẫn nào khớp, Clausia giữ câu trả lời lại.
+
+Clausia hỗ trợ việc đọc, không thay tư vấn pháp lý.
+
+| Phần | Trạng thái |
+| --- | --- |
+| Tìm kiếm BM25 | Chạy cục bộ trên CPU. Hit@5 0,49 trên CUAD validation ([cách đo](docs/results.md)) |
+| Hỏi đáp | Cần Ollama trên máy. Code đã có, chưa thử với model thật |
+| Rà soát, so sánh hai phiên bản | API chạy được, không cần LLM ([kết quả đo](docs/results.md)). Chưa có giao diện |
+| Trợ lý chat | API tự chọn chức năng theo tin nhắn. Chưa có giao diện, chưa thử với model thật |
+| PDF scan | Chưa hỗ trợ; giao diện báo các trang cần OCR |
+| Embedding, rerank, OCR, fine-tune | Đang làm qua [các lab](labs/README.md) |
 
 ## Chạy cục bộ
 
@@ -24,7 +37,7 @@ Cần Python 3.10+, Node.js 18+ và npm. Mở PowerShell tại thư mục gốc.
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -e ".[api,dev]"
-.\.venv\Scripts\python -m uvicorn docai.api:app --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python -m uvicorn clausia.api:app --host 127.0.0.1 --port 8000
 ```
 
 Mở terminal thứ hai cho giao diện.
@@ -35,16 +48,24 @@ npm ci
 npm run dev
 ```
 
-Mở [DocAI cục bộ](http://localhost:5173), chọn [hợp đồng minh họa](examples/contract.txt) rồi tìm `governing law`. Với API, gửi multipart `file` và `query` tới `POST /contracts/search`. [OpenAPI cục bộ](http://127.0.0.1:8000/docs)
+Mở [Clausia cục bộ](http://localhost:5173), bấm **Dùng bản mẫu** rồi chọn **Luật áp dụng**.
+Tài liệu API nằm ở [OpenAPI cục bộ](http://127.0.0.1:8000/docs).
 
-## Đánh giá truy xuất
+Để bật hỏi đáp, cài [Ollama](https://ollama.com/download) rồi chạy `ollama pull qwen3.5:4b`. Xem thêm [cách chạy và huấn luyện
+model](docs/running-llm.md).
+
+## Kiểm tra và đánh giá
 
 ```powershell
-.\.venv\Scripts\python -m docai.evaluate examples/retrieval.jsonl --k 5
 .\.venv\Scripts\python -m pytest -q
+.\.venv\Scripts\ruff check .
+.\.venv\Scripts\python -m clausia.evaluation.cuad --split validation --k 5
+.\.venv\Scripts\python -m clausia.evaluation.run examples/retrieval.jsonl --k 5
 ```
 
-Hai câu hỏi minh họa kiểm tra cách chạy. Để đo chất lượng, thay bằng manifest validation đã kiểm tra. Mỗi dòng JSON gồm `case_id`, `document` (đường dẫn tương đối dưới thư mục manifest), `query`, `evidence`. Mỗi evidence gồm `page_number` (PDF từ 1, TXT dùng `null`), `start` tính từ 0 và `text` nguyên văn. Mảng rỗng biểu thị câu hỏi được xác nhận là vô đáp án. Báo cáo in ra thứ hạng đầu tiên chứa trọn một span, Hit@k, MRR@k, số câu vô đáp án vẫn có kết quả và SHA-256 của đầu vào.
+Lệnh thứ ba cần dataset CUAD trên máy. Lệnh cuối đánh giá trên manifest của riêng bạn: mỗi dòng JSON gồm `case_id`,
+`document`, `query` và `evidence`. Mỗi evidence có `page_number` (PDF từ 1, TXT dùng `null`), `start` tính từ 0 và
+`text` nguyên văn. Mảng rỗng nghĩa là câu hỏi không có đáp án.
 
 ## Datasets
 
@@ -61,12 +82,20 @@ Dữ liệu tải về nằm ngoài Git. [Cấu trúc dữ liệu cục bộ](da
 ## Cấu trúc repo
 
 ```text
-src/docai/      API, đọc tài liệu, tìm đoạn, đánh giá, schema và thử nghiệm OCR/VLM
-frontend/       Giao diện tải hợp đồng và mở trích dẫn
-tests/          Kiểm tra API, tìm kiếm, phép đo và schema
-examples/       Hợp đồng tự viết và hai câu hỏi để chạy thử
-data/           Dữ liệu nguồn và dữ liệu đã xử lý trên máy
-docs/           Kiến trúc, roadmap cá nhân, JD mục tiêu và nghiên cứu
+src/clausia/
+  ingest/       Đọc PDF/TXT, chia đoạn
+  retrieval/    Xếp hạng đoạn
+  generation/   Gọi LLM, kiểm tra trích dẫn
+  review/       Mục nên đọc kỹ, ngày và số tiền, so hai phiên bản
+  assistant/    Trợ lý chat: chọn chức năng rồi chạy
+  evaluation/   Metric, đánh giá trên CUAD, đo trợ lý chat
+  api.py        FastAPI
+frontend/       Giao diện React
+labs/           Đề và test để tự làm từng phần
+tests/          Test của phần đã hoàn thành
+examples/       Hợp đồng tự viết và câu hỏi mẫu
+data/           Dữ liệu trên máy, ngoài Git
+docs/           Kiến trúc, lộ trình, kết quả, paper
 ```
 
-[Kiến trúc](docs/architecture.md) · [JD mục tiêu](docs/job-fit.md) · [Lộ trình](docs/roadmap.md) · [Papers](docs/papers.md)
+[Kiến trúc](docs/architecture.md) · [Lộ trình](docs/roadmap.md) · [Kết quả đo](docs/results.md) · [Model](docs/models.md) · [Dữ liệu còn thiếu](docs/data-gaps.md) · [Papers](docs/papers.md) · [JD mục tiêu](docs/job-fit.md) · [Giấy phép](LICENSE)

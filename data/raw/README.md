@@ -6,7 +6,7 @@ Dữ liệu chuyển đổi và tập đánh giá chuẩn bị sau này nằm ng
 
 ## Các dataset
 
-| Dataset | Nội dung | Vai trò với DocAI | Trên máy |
+| Dataset | Nội dung | Vai trò với Clausia | Trên máy |
 | --- | --- | --- | --- |
 | [CUAD v1](https://www.atticusprojectai.org/cuad) | 510 hợp đồng thương mại tiếng Anh, 41 nhóm điều khoản; có PDF và nhãn span. | Ưu tiên xây tập đánh giá tìm điều khoản và mở trang PDF, sau khi đối chiếu nhãn với trang gốc. | 510 PDF, 200 TXT và annotation. |
 | [ACORD](https://www.atticusprojectai.org/acord) | 3.931 đoạn điều khoản, 114 truy vấn, điểm liên quan do chuyên gia đánh giá. | Nghiên cứu xếp hạng điều khoản trên corpus; không có PDF hoặc số trang. | Corpus, truy vấn, 126.659 qrels và biến thể truy vấn. |
@@ -105,7 +105,7 @@ inventory giữ metadata lịch sử.
 Các split upstream được giữ nguyên. ContractNLI có một cặp file giống hệt nhau
 ở train/test; MAUD có 152 mã hợp đồng cùng xuất hiện ở cả ba tập. Chưa dùng
 những split này để chọn model hoặc công bố kết quả. Chưa dataset nào có ánh xạ
-span → trang PDF đã được DocAI kiểm chứng.
+span → trang PDF đã được Clausia kiểm chứng.
 
 ContractNER được đếm trực tiếp từ JSONL: tổng 3.399 đoạn, khác số 3.240 trong
 card. Có ID lặp trong test và giữa train/test; khi xử lý cần phân biệt split

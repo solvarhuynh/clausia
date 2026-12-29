@@ -1,17 +1,117 @@
-# Kiến trúc DocAI
+# Kiến trúc Clausia
 
-Một ứng dụng React gọi FastAPI. Người dùng gửi một hợp đồng và cụm từ cần tìm. Backend đọc văn bản, xếp hạng các đoạn và trả về trích dẫn. Với PDF, trình duyệt mở chính tệp người dùng đã chọn ở trang tương ứng.
+```mermaid
+flowchart LR
+  UI[React] -->|file + truy vấn| API[FastAPI]
+  API --> R[ingest: đọc trang, chia đoạn]
+  R --> S[retrieval: xếp hạng]
+  S -->|/contracts/search| UI
+  S -->|/contracts/ask| G[generation: prompt, kiểm tra trích dẫn]
+  G <-->|API tương thích OpenAI| M[Ollama trên máy]
+  G --> UI
+  UI -->|/contracts/chat| C[assistant: chọn chức năng]
+  C --> S
+  C --> G
+  C --> V[review: danh sách, số liệu, so sánh]
+  E[evaluation] --> R
+  E --> S
+```
 
-## Luồng tìm kiếm
+| Module | Việc phụ trách | Được import |
+| --- | --- | --- |
+| `types` | Kiểu dữ liệu dùng chung | Không import module nào của clausia |
+| `ingest` | PDF/TXT thành trang, trang thành đoạn có offset | `types` |
+| `retrieval` | Xếp hạng đoạn, theo giao diện `Retriever` | `types`, `ingest.chunking` |
+| `generation` | Gọi LLM, kiểm tra trích dẫn | `types`, `config`, `retrieval.base` |
+| `review` | Rà soát bằng luật: mục nên đọc kỹ, ngày và số tiền, so hai phiên bản | `types` |
+| `assistant` | Chọn chức năng cho tin nhắn rồi chạy | `types`, `retrieval.base`, `generation`, `review` |
+| `evaluation` | Đo trên dữ liệu có nhãn | Tất cả, trừ `api` |
+| `api` | Ghép các bước thành HTTP | Tất cả, trừ `evaluation` |
 
-1. `frontend/src/App.tsx` nhận PDF có lớp chữ hoặc TXT UTF-8. `POST /contracts/search` nhận multipart gồm `file`, `query` và `limit` (mặc định 5, tối đa 20).
-2. `docai.documents` đọc PDF theo trang bằng pypdf và giải mã TXT. Giới hạn mỗi lần tìm là 8 MiB, 200 trang PDF và một triệu ký tự. PDF có trang trống vẫn giữ nguyên số trang. Nếu cả file không trích được chữ, API trả 422.
-3. `docai.retrieval` tách đoạn theo dòng trống. Đoạn dài chia thành cửa sổ 100 từ, bước 80 từ. BM25 tính độ hiếm của từ trong các đoạn của chính hợp đồng và trả các đoạn có điểm dương. Khi bằng điểm, kết quả giữ thứ tự nguồn.
-4. Kết quả giữ nguyên đoạn trích và cặp offset `[start, end)` tính theo ký tự Unicode trong văn bản đã đọc của trang. PDF dùng số trang vật lý bắt đầu từ 1. TXT dùng offset trong toàn tệp và `page_number=null`. `pages_without_text` liệt kê các trang PDF cần OCR để tìm kiếm.
-5. Lệnh đánh giá gọi cùng hàm đọc và tìm kiếm. Mỗi câu hỏi cần đúng số trang và một trích đoạn tham chiếu khớp vị trí. Báo cáo tính Hit@k và MRR@k trên các câu có đáp án và đếm riêng câu vô đáp án nhưng vẫn trả kết quả.
+Bộ đánh giá gọi đúng class mà API dùng, nên số đo phản ánh sản phẩm.
 
-Backend xử lý từng request, không có cơ sở dữ liệu hợp đồng. Trình đọc PDF phụ thuộc lớp văn bản và thứ tự đọc mà PDF cung cấp. Tìm từ khóa chỉ trả đoạn ứng viên, có thể bỏ sót điều khoản viết bằng từ đồng nghĩa hoặc kéo dài qua hai trang.
+## Đọc và chia đoạn
 
-## Hướng mở rộng
+Văn bản được đưa về Unicode NFC khi đọc, vì một số PDF tách dấu tiếng Việt thành ký tự riêng. Mọi offset tính trên văn bản NFC.
 
-`track_a/` chứa khung OCR/layout cho tài liệu scan. `track_b/` chứa prompt và bộ đọc JSON cho VLM. Hai route `POST /parse/classic` và `POST /parse/vlm` còn trả 501. Kết quả tìm kiếm dùng `SearchResult` riêng vì xác suất, risk và trường trích xuất của schema parse cũ có ý nghĩa khác. Chiến lược thử model và điều kiện dùng dữ liệu nằm trong [roadmap](roadmap.md).
+`ingest.reader` nhận tối đa 8 MiB, 200 trang PDF hoặc một triệu ký tự. PDF giữ số trang vật lý từ 1; TXT có
+`page_number = null`. Trang không có lớp chữ được liệt kê trong `pages_without_text`. Nếu cả file không có chữ,
+API trả 422.
+
+`ingest.chunking` tách theo dòng trống, rồi cắt đoạn dài bằng cửa sổ 100 từ, bước 80 từ. Mọi đoạn giữ cặp offset
+`[start, end)` theo ký tự Unicode trong trang nguồn. Đoạn không vượt qua ranh giới trang.
+
+## Tìm kiếm
+
+`BM25Index` tính độ hiếm của từ trong phạm vi một hợp đồng và chỉ trả đoạn có điểm dương. Khi bằng điểm, đoạn đứng
+trước xếp trước. BM25 bỏ sót điều khoản diễn đạt bằng từ khác và không tìm được bằng ngôn ngữ khác với hợp đồng.
+
+## Hỏi đáp
+
+1. Lấy 5 đoạn từ `Retriever`. Không có đoạn nào thì trả `not_found`, không gọi LLM.
+2. Gửi các đoạn đánh số và câu hỏi dưới dạng JSON. LLM phải trả JSON theo schema gồm câu trả lời và trích dẫn.
+3. Tìm từng trích dẫn trong đoạn nguồn, chỉ bỏ qua khác biệt khoảng trắng. Trích dẫn không khớp bị loại.
+4. Không còn trích dẫn nào thì trả `unverified` và giữ lại câu trả lời.
+
+Trích dẫn khớp chứng minh câu chữ có trong hợp đồng. Nó **chưa** chứng minh câu trả lời suy ra đúng từ câu chữ đó;
+phép đo này thuộc lab 9.
+
+| Lỗi | HTTP |
+| --- | --- |
+| Chưa mở Ollama hoặc chưa tải model | 503 |
+| LLM quá thời gian | 504 |
+| LLM lỗi hoặc trả sai định dạng | 502 |
+
+## Rà soát không cần LLM
+
+`review.checklist` dò 14 mục bằng mẫu câu chữ Anh–Việt, `review.terms` gom ngày, số tiền, tỷ lệ và thời hạn, `review.compare` so hai
+phiên bản theo từng câu. Kết quả luôn là câu chữ có vị trí trong hợp đồng. Thấy một mục không có nghĩa là điều khoản có lợi; không thấy
+không có nghĩa là hợp đồng thiếu nó. Câu vắt qua hai trang bị tách đôi, nên bản PDF dàn trang lại có thể tạo thêm khác biệt.
+
+## Trợ lý chat
+
+1. Bộ chọn nhận tin nhắn, tối đa 6 lượt trước và ngôn ngữ hợp đồng. Nó trả JSON gồm một trong 7 chức năng và từ khóa theo ngôn ngữ của
+   hợp đồng, nên hỏi tiếng Việt vẫn tìm được trên hợp đồng tiếng Anh.
+2. Code chạy đúng một chức năng. Model không tự viết kết quả; chỉ câu trả lời của `ask` là do LLM viết, kèm trích dẫn đã đối chiếu.
+3. Model tắt hoặc trả sai định dạng thì bộ chọn chuyển sang luật, và `routed_by` ghi `rules`. Nếu LLM trả lời cũng tắt, `ask` trả các đoạn
+   liên quan thay cho câu trả lời.
+
+Bộ chọn **không nhận nội dung hợp đồng**, nên câu lệnh cài trong hợp đồng không đổi được chức năng sẽ chạy. Server không lưu hội thoại;
+giao diện gửi lại lịch sử ở mỗi lượt.
+
+## Khung đọc hợp đồng
+
+Giao diện vẽ PDF bằng pdf.js trong trình duyệt, còn đoạn trích đến từ pypdf ở backend. Hai thư viện khác nhau ở khoảng
+trắng và cách ghép ký tự, nên `frontend/src/utils/locate.ts` chỉ so chữ và số để tìm lại đoạn trên trang. Không đủ chắc
+thì giao diện mở đúng trang và báo không tô được. Với TXT, giao diện dùng thẳng offset của backend.
+
+Bản đồ điều khoản là 9 lượt `POST /contracts/search` chạy lần lượt ngay khi mở hợp đồng. Mỗi vạch là một trong 5 đoạn
+khớp từ khóa nhất, đặt theo số trang với PDF và theo offset với TXT. Không có vạch chỉ có nghĩa là không thấy từ khóa. Phiếu
+trích dẫn nằm trong bộ nhớ của trang và mất khi đổi tệp hoặc tải lại.
+
+## Dữ liệu và bảo mật
+
+- Không ghi hợp đồng ra đĩa. Bốn hợp đồng gần nhất nằm trong bộ nhớ tiến trình để khỏi đọc lại ở câu hỏi sau.
+- Chế độ hỏi đáp gửi tối đa 5 đoạn cùng câu hỏi tới LLM. Mặc định LLM chạy trên máy nên không gì rời khỏi máy. Tìm kiếm không gửi gì ra ngoài.
+- Nội dung hợp đồng là dữ liệu không tin cậy. Prompt đặt nó trong chuỗi JSON, còn code chỉ chấp nhận trích dẫn khớp
+  nguồn. Hai lớp này giảm rủi ro prompt injection, không loại bỏ hoàn toàn.
+- API chưa có xác thực, nên chỉ chạy ở `127.0.0.1`.
+
+## Quyết định
+
+**29/12/2026: vẽ PDF bằng pdf.js thay vì mở tab mới.** Người dùng cần thấy đoạn trích ngay trên bản gốc. Thư viện chỉ
+tải khi mở PDF. Font nằm trong bản build nên trình duyệt không gọi máy chủ bên ngoài.
+
+**29/12/2026: bỏ `/parse/classic`, `/parse/vlm` và schema hóa đơn.** Hai route luôn trả 501, giao diện không gọi tới,
+và schema có `confidence` mặc định 1.0 dù không engine nào cung cấp. OCR sẽ nằm trong `ingest` và trả về `SourcePage`,
+nên các bước sau không cần đổi.
+
+**29/12/2026: chia module theo chức năng thay cho Track A/B.** OCR và VLM là hai cách làm cùng một bước, nên so sánh
+được trong cùng bộ đánh giá thay vì tách thành hai hệ thống.
+
+**29/12/2026: trợ lý chọn một chức năng mỗi lượt, chưa phải agent nhiều bước.** Một lần gọi model nhanh hơn trên CPU, dễ đo và dễ
+fine-tune. Agent nhiều bước để lại cho lab 12, khi có tập đánh giá để so.
+
+**29/12/2026: chạy LLM trên máy, chỉ dùng Modal để fine-tune.** Hợp đồng ở lại máy và không tốn tiền khi hỏi. Đổi lại, model
+phải nhỏ và trả lời chậm hơn GPU. API tương thích OpenAI cho phép bản trên Vercel đổi sang AI Gateway bằng biến môi trường.
+[Cách chạy và huấn luyện model](running-llm.md)

@@ -1,126 +1,12 @@
 # Kiểm kê dữ liệu hợp đồng
 
-Ngày kiểm tra gần nhất: **17/12/2026**. Phạm vi: dữ liệu cục bộ, annotation và
-tài liệu đi kèm; giữ metadata ba ZIP từ lần audit trước. ContractNER đã tải ở
-revision cố định. Cấu trúc trong mỗi dataset đã được chuẩn hóa theo chức năng.
+Kiểm tra gần nhất: **17/12/2026**. Năm dataset, **1.522 file, 437.913.093 byte**. Cây thư mục và cách đổi tên so với
+bản upstream nằm trong [README](README.md). Lịch sử di chuyển file và checksum các ZIP gốc còn trong lịch sử Git của
+file này và trong các cột provenance của [manifest](manifest.csv).
 
-**Đã kiểm tra:** cấu trúc, số lượng, schema, tham chiếu ID, điều kiện hợp lệ
-của span, split, SHA-256 và quy tắc Git ignore. Đây chưa phải xác minh ground
-truth bằng con người hay đánh giá chất lượng BM25/model. Không tạo split mới,
-sửa nội dung file nguồn, train hoặc chạy inference.
+Đã kiểm tra cấu trúc, số lượng, schema, tham chiếu ID, biên span và SHA-256. Chưa có người rà lại độ đúng của nhãn.
 
-## 0. Cấu trúc hiện tại — 17/12/2026
-
-Mỗi dataset dùng `documents/`, `annotations/`, `documentation/` khi có dữ
-liệu tương ứng. [README](README.md) ghi cây thư mục đầy đủ. Thay đổi lần này:
-
-| Dataset | Sắp xếp bên trong |
-| --- | --- |
-| ACORD | Corpus vào `documents/`; query, biến thể query và `qrels/` vào `annotations/`; README vào `documentation/readme.docx`. |
-| ContractNER | JSONL và `labels.json` vào `annotations/`; card vào `documentation/readme.md`. |
-| ContractNLI | Nguồn vào `documents/pdf/`, `text/`, `html/`; JSON split vào `annotations/`; README, LICENSE và TERMS vào `documentation/`. |
-| CUAD | 510 PDF và 200 TXT đặt trực tiếp trong `documents/pdf/`, `documents/text/`; bỏ các lớp Part/loại hợp đồng. Giữ CSV/JSON trong `annotations/`, 28 XLSX trong `category_reports/` với tên snake_case; rút gọn tài liệu hướng dẫn thành `documentation/readme.txt`, `datasheet.pdf`. |
-| MAUD | 152 TXT vào `documents/text/`; ba CSV vào `annotations/`; README/datasheet vào `documentation/` với tên ngắn. |
-
-`valid.tsv` (ACORD), `dev.json` (ContractNLI) và `MAUD_dev.csv` (MAUD) được đổi
-tên thành `validation.*`. Hai CSV còn lại của MAUD đổi thành `train.csv` và
-`test.csv`. Giữ nguyên từng dòng, ID và thành viên split upstream; không suy
-ra rằng split đã độc lập theo hợp đồng từ việc đổi tên này.
-
-**Kết quả:** di chuyển/đổi tên 1.520 file; hai annotation tổng của CUAD giữ
-path. Gỡ 72 thư mục cũ đã rỗng; không xóa file nguồn. Giữ đủ **1.522 file,
-437.913.093 byte**, SHA-256 khớp toàn bộ trước/sau. Manifest thêm
-`pre_cleanup_path` cho mapping path trước/sau; các cột provenance cũ giữ nguyên.
-
-Không phát hiện cache, file tải dở hay bản sao dư có thể xóa an toàn. Bốn
-nhóm hash trùng vẫn giữ vì có ID/annotation riêng. 28 XLSX CUAD là báo cáo
-nhãn theo nhóm, chưa chứng minh tương đương hoàn toàn với CSV/JSON nên giữ
-để đối chiếu. Giấy phép, README và datasheet được gom lại thay vì xóa.
-
-Tên file hợp đồng được giữ nguyên. Với ContractNLI, `file_name` vẫn là tên
-nguồn upstream; lấy basename và tra trong nhóm định dạng của `documents/`.
-Các loader dùng cây thư mục upstream cần nhận path cục bộ mới. Repo hiện chưa
-có loader đọc trực tiếp năm dataset này; luồng upload và fixture dùng path
-đầu vào riêng.
-
-## 1. Lịch sử lần sắp xếp đầu — 16/12/2026
-
-Trước task, `data/raw/` có ba ZIP ở ngay thư mục gốc, README và
-`contracts/CUAD_v1/` gồm 743 file, tổng 159.145.956 byte. `data/processed/`
-có `.gitkeep` từ trước, được giữ nguyên. Không có bản giải nén ACORD,
-ContractNLI hoặc MAUD ở vị trí khác trong `data/`.
-
-| Nguồn | Vị trí trước | Vị trí sau audit ban đầu (lịch sử) |
-| --- | --- | --- |
-| Ba ZIP gốc | `data/raw/<tên archive>.zip` | `data/raw/archives/<tên archive>.zip` |
-| CUAD | `data/raw/contracts/CUAD_v1/` | `data/raw/datasets/cuad/` |
-| Workbook CUAD thay thế | `data/raw/contracts/CUAD_v1/annotations/master_clauses.xlsx` | `data/_review_delete/cuad/master_clauses.xlsx` |
-| ACORD, ContractNLI, MAUD | Chỉ có trong ZIP | Giải nén có chọn lọc vào `data/raw/datasets/` |
-
-Tên archive và tên file gốc được giữ nguyên. Với ba ZIP, bỏ lớp thư mục bọc
-ngoài của gói khi giải nén; `archive_member` trong manifest giữ đường dẫn
-nguyên bản. Bố cục bên trong CUAD được bảo toàn khi chuyển thư mục. Không xóa
-vĩnh viễn file người dùng; chỉ bỏ thư mục `data/raw/contracts/` đã rỗng.
-
-| Dataset | File giữ trong `datasets/` | Byte giữ trong `datasets/` | ZIP đã kiểm kê trước (byte) | Khuyến nghị |
-| --- | ---: | ---: | ---: | --- |
-| CUAD v1 | 742 | 158.120.027 | Không có trên máy | Giữ CSV chính và các file nguồn; xem lịch sử workbook ở mục 9. |
-| ACORD | 7 | 12.771.402 | 3.131.196 | Giữ corpus, truy vấn, qrels và tài liệu; XLSX tùy chọn chưa giải nén. |
-| ContractNLI | 612 | 83.594.082 | 65.362.913 | Giữ; thiếu một PDF nguồn có path không an toàn chưa được giải nén. |
-| MAUD v1 | 157 | 177.536.182 | 29.270.038 | Giữ; datasheet thay thế chưa giải nén. |
-| ContractNER | 4 | 5.891.400 | Tải trực tiếp file, không có ZIP | Giữ nguyên JSONL, labels và README ở revision đã ghi. |
-
-Tổng raw payload hiện tại: **1.522 file, 437.913.093 byte**, không tính
-README/kiểm kê/manifest. Ba ZIP tại `data/raw/archives/` và thư mục
-`_review_delete/` không còn tại các path đã ghi khi bổ sung ContractNER.
-Phiên tải này không xóa hoặc khôi phục chúng; metadata archive và ghi chép
-chuyển workbook được giữ như lịch sử. Cây hiện tại nằm trong [README](README.md).
-
-## 2. Archive và tính toàn vẹn — lịch sử audit trước
-
-Các số đếm, checksum và kiểm tra ZIP trong mục này là kết quả lần audit ban
-đầu. Hiện không còn ba archive tại `data/raw/archives/`; không khẳng định còn
-bản dự phòng ở nơi khác. Các file đã giải nén vẫn được kiểm tra bằng manifest.
-
-| Archive trong `data/raw/archives/` | Byte nén | Byte giải nén toàn bộ | File trong ZIP | File đã lấy |
-| --- | ---: | ---: | ---: | ---: |
-| `ACORD Dataset & ReadMe.zip` | 3.131.196 | 14.302.476 | 8 | 7 |
-| `contract-nli.zip` | 65.362.913 | 83.759.009 | 613 | 612 |
-| `MAUD Dataset (Final Publication)-20261216T113823Z-1-001.zip` | 29.270.038 | 177.560.820 | 158 | 157 |
-
-SHA-256 archive trước và sau di chuyển ở lần audit ban đầu khớp nhau:
-
-```text
-ACORD:       c9e851456a14aed161033b856e9f40f3cc9f46cf7282c2007b143420e93a65c3
-ContractNLI: e03fc77bbf8b53e2976a250e81d8a294bc3d5e5fb014521e477dee9340d6287b
-MAUD:        ee780678fb0ab63d7a1c04379e603284f23c3aefebbdab619894a212e869ba5e
-```
-
-Không phát hiện archive lồng nhau, checkpoint, cache hoặc dataset ngoài domain
-trong ba ZIP. Member được kiểm tra path traversal, thành phần path không hợp
-lệ trên Windows và symbolic link. Các file được chọn được ghi vào thư mục
-tạm mới, không ghi đè file có sẵn; kiểm tra CRC/SHA-256 với ZIP trước khi chuyển
-sang thư mục cuối. Toàn bộ byte của CUAD có từ trước cũng được đối chiếu với
-snapshot trước di chuyển, kể cả workbook ở `_review_delete/`.
-
-Ba member **chưa giải nén** ở lần audit ban đầu, hiện không có bản file riêng
-trong raw; archive chứa chúng cũng không còn tại path cũ:
-
-| Dataset | Archive member | Byte | Lý do |
-| --- | --- | ---: | --- |
-| ACORD | `ACORD Dataset & ReadMe (external)/supplemental materials/ACORD 2-5 Star Clause Pairs.xlsx` | 1.531.074 | Workbook biểu diễn điểm thay thế, không cần cho corpus/query/qrels hiện tại; không khẳng định giống hệt TSV. |
-| ContractNLI | `contract-nli/raw/T:/proc_notices/notices_020_k/notice_doc_18628_158011843.pdf` | 164.927 | Thành phần `T:` không an toàn trên Windows. Train ID 350 tham chiếu `T:\proc_notices\notices_020_k\notice_doc_18628_158011843.pdf`; giữ text/nhãn trong JSON, chưa tạo bản đổi tên hay tự sửa tham chiếu. |
-| MAUD | `MAUD Dataset (Final Publication)/SHW copy Datasheet for MAUD v1, anonymized.docx` | 24.638 | Datasheet thay thế; đã giữ README và datasheet chính. |
-
-SHA-256 của ba member trên lần lượt là:
-
-```text
-ACORD XLSX: 0cca17a3ed4d5e81aa9a12913754b8ac013022c82e78e229ec9de2f8c7d22866
-NLI PDF:    f9b2b9b0366b3ecb250ece1754af1e3b857395b65d8fc7421c65862b0c658298
-MAUD DOCX:  2618ac989991f7e4803736bef5645a1b74ad7f8ddf1755a8056250ca9f6dc716
-```
-
-## 3. Phù hợp với tính năng tìm điều khoản
+## 1. Phù hợp với tính năng tìm điều khoản
 
 Phân loại: **A** hữu ích trực tiếp sau bước chuẩn bị có kiểm chứng; **B** dùng
 cho nghiên cứu/đánh giá tác vụ liên quan; **C** bổ sung hoặc chưa xác lập giá
@@ -139,7 +25,7 @@ tìm trong **một hợp đồng người dùng tải lên** rồi mở trang g�
 hiện tại không đọc trực tiếp định dạng BEIR của ACORD. Nhãn NLI, nhãn thực thể
 hoặc nhãn phân loại cũng không tự chuyển thành benchmark truy xuất và dẫn trang.
 
-## 4. CUAD v1
+## 2. CUAD v1
 
 - **Nguồn:** [The Atticus Project](https://www.atticusprojectai.org/cuad),
   [bản phân phối người dùng đã chọn](https://huggingface.co/datasets/theatticusproject/cuad/tree/main/CUAD_v1).
@@ -157,7 +43,7 @@ hoặc nhãn phân loại cũng không tự chuyển thành benchmark truy xuấ
   83 cột. Không ép các điều khoản dài thành câu trả lời scalar khi dùng cho
   truy xuất.
 - **Split:** bản cục bộ là JSON gộp; không có file train/dev/test tách riêng.
-  Chưa tạo split hoặc ground truth đã kiểm chứng cho DocAI.
+  Chưa tạo split hoặc ground truth đã kiểm chứng cho Clausia.
 - **Mapping:** 506 title khớp chính xác stem PDF. Bốn title dưới đây cần mapping
   tên file; chưa kết luận thiếu tài liệu:
 
@@ -175,9 +61,9 @@ Principal Life Insurance Company - Broker Dealer Marketing and Servicing Agreeme
   quyền tái phân phối từng tài liệu gốc cần kiểm tra theo mục đích sử dụng.
 - **Khuyến nghị:** giữ; dùng trước cho tập đánh giá PDF nhỏ sau đối chiếu trang.
   `master_clauses.csv` là bảng chính theo khuyến nghị upstream. Workbook thay
-  thế từng được chuyển sang thư mục review; xem lịch sử ở mục 9.
+  thế từng được chuyển sang thư mục review; bản đó không còn trên máy.
 
-## 5. ACORD
+## 3. ACORD
 
 - **Tên / nguồn:** Atticus Clause Retrieval Dataset,
   [trang dự án](https://www.atticusprojectai.org/acord). Tài liệu trong ZIP
@@ -213,7 +99,7 @@ qrels tìm được trong query/corpus. Điều này chưa chứng minh các đi
 - **Khuyến nghị:** giữ để nghiên cứu ranking; định nghĩa rõ ngưỡng relevance
   trên validation trước khi đánh giá. Không dùng test để chọn ngưỡng/model.
 
-## 6. ContractNLI
+## 4. ContractNLI
 
 - **Nguồn:** [trang dự án](https://stanfordnlp.github.io/contract-nli/),
   [repo](https://github.com/stanfordnlp/contract-nli). ZIP có tên
@@ -238,7 +124,7 @@ qrels tìm được trong query/corpus. Điều này chưa chứng minh các đi
 
 ID và tên file không giao nhau giữa ba split. Kiểm tra mọi biên span và chỉ số
 evidence không phát hiện giá trị ngoài miền. Tuy nhiên, SHA-256 file nguồn phát
-hiện **một cặp nội dung trùng ở train/test**, chi tiết ở mục 9. Không coi
+hiện **một cặp nội dung trùng ở train/test**, chi tiết ở mục 7. Không coi
 split độc lập chỉ vì ID khác nhau. Chưa rà annotation bằng con người hoặc ánh
 xạ JSON text sang số trang vật lý của PDF.
 
@@ -249,7 +135,7 @@ xạ JSON text sang số trang vật lý của PDF.
 - **Khuyến nghị:** giữ cho NLI và nghiên cứu evidence. Nếu chuyển thành câu hỏi
   tìm kiếm cần xác minh ý nghĩa nhãn, evidence và mapping tài liệu/trang riêng.
 
-## 7. MAUD v1
+## 5. MAUD v1
 
 - **Tên / nguồn:** Merger Agreement Understanding Dataset,
   [The Atticus Project](https://www.atticusprojectai.org/maud). README/datasheet
@@ -275,7 +161,7 @@ giao theo hợp đồng main của mỗi cặp split đều là 152. Giao loại
 lượt là train/dev 92, train/test 93, dev/test 92. README/datasheet mô tả gom
 cùng hợp đồng vào một split để tránh leakage, nhưng file thực tế không đáp ứng
 điều đó. Giữ nguyên split upstream trong raw; chưa dùng để báo cáo khả năng
-tổng quát hóa sang hợp đồng mới. Xem thêm cặp TXT trùng ở mục 9.
+tổng quát hóa sang hợp đồng mới. Xem thêm cặp TXT trùng ở mục 7.
 
 - **Trang / evidence:** TXT và đoạn trong CSV, không có PDF, số trang hoặc
   character offset tường minh để kiểm tra thao tác mở trang gốc.
@@ -285,7 +171,7 @@ tổng quát hóa sang hợp đồng mới. Xem thêm cặp TXT trùng ở mục
 - **Khuyến nghị:** giữ cho nghiên cứu đọc hiểu/phân loại; chưa ưu tiên cho
   benchmark dẫn trang PDF. Mọi bản làm sạch/chia tập sau này nằm ngoài raw.
 
-## 8. ContractNER — đã tải và kiểm tra cấu trúc
+## 6. ContractNER — đã tải và kiểm tra cấu trúc
 
 - **ID đúng:** [`agilelab-org/ContractNER_Dataset`](https://huggingface.co/datasets/agilelab-org/ContractNER_Dataset).
   Đã tải file gốc ở revision
@@ -328,7 +214,7 @@ tổng quát hóa sang hợp đồng mới. Xem thêm cặp TXT trùng ở mục
   lực và số tiền. Không dùng train/test của chunk như bằng chứng chia tập độc
   lập theo hợp đồng. Chưa train, fine-tune hoặc chạy model trên dữ liệu này.
 
-## 9. Bản trùng và ứng viên xóa
+## 7. File trùng
 
 Đếm SHA-256 trên toàn bộ file giữ lại phát hiện bốn nhóm byte trùng. **Giữ
 cả hai file trong mỗi nhóm**, vì annotation tham chiếu các ID/tên nguồn khác
@@ -342,37 +228,12 @@ này phải gom trùng và kiểm tra gần trùng trước khi chia theo hợp 
 | ContractNLI | `736291_0000930661-99-001320_document_3.txt` và `86115_0000930661-99-001321_document_3.txt` | **Train ID 391 và test ID 395**; giữ nguồn, đánh dấu leakage theo nội dung. |
 | MAUD | `contract_148.txt` và `contract_149.txt` | Hai ID đều có trong các CSV split; giữ cả hai. |
 
-SHA-256 của bốn nhóm theo thứ tự trên:
+Bốn nhóm trên chỉ gồm file trùng từng byte. `clausia.evaluation.cuad.assign_splits` gom thêm các hợp đồng CUAD gần trùng
+theo nội dung trước khi chia tập. Bốn dataset còn lại chưa kiểm tra gần trùng.
 
-```text
-CUAD:     18fc8a33dd82875ef8f31bd70d70d4bd96572d5d9730a6ac31a71cef1200aaea
-NLI HTM:  1fb78a58edc4822742d16d4ff72fa8de2e68abe291476e57c1f61677f17cfd5c
-NLI TXT:  cc6266712ddba43912340a6e567de2bdf8c9252988a091f62c5df61c600fd579
-MAUD:     7a84e0d4d21183ede27195bbaded6976e3ef3af05e72ad05aea0a73f4ad6a96e
-```
+## 8. Manifest
 
-Không phát hiện ZIP trùng hoặc cây dataset giải nén lặp trong phạm vi `data/`.
-Kiểm tra này chưa bao gồm trùng gần đúng theo text, tài liệu đổi format hoặc
-trùng giữa các dataset. Không có dữ liệu hóa đơn/checkpoint/cache cần chuyển
-ra khỏi raw trong lần kiểm tra này.
-
-Ở lần audit trước, ứng viên xóa duy nhất là `master_clauses.xlsx` của CUAD,
-1.025.929 byte, đã chuyển từ
-`data/raw/contracts/CUAD_v1/annotations/master_clauses.xlsx` vào
-`data/_review_delete/cuad/master_clauses.xlsx` và xác minh SHA-256
-`06bbf9f99c93db719798d503829035f3b7fd4da5f6c747b30d27cd6d4b80454b`.
-Khi bắt đầu bổ sung ContractNER, thư mục review không còn tại path cũ; phiên tải
-này không xóa hay khôi phục workbook. CSV là bản biểu diễn liên quan, **không
-phải bản sao byte hoặc bản sao tương đương hoàn toàn**: có khác kiểu ngày và
-khoảng trắng. Thông tin trên ghi nhận lịch sử, không khẳng định hiện còn bản
-XLSX hoặc bản sao dự phòng.
-
-## 10. Manifest, Git và bằng chứng kiểm tra
-
-[`manifest.csv`](manifest.csv) là UTF-8 CSV, **1.522 dòng dữ liệu** và một dòng
-header. Liệt kê từng file dataset đang giữ trong raw, bao gồm tài
-liệu nguồn đi kèm. Không liệt kê chính manifest, README audit, `.gitkeep`,
-workbook chờ xem xét hoặc ba member chưa giải nén.
+[`manifest.csv`](manifest.csv) có một dòng cho mỗi file dữ liệu, không gồm các file hướng dẫn.
 
 | Cột | Ý nghĩa |
 | --- | --- |
@@ -383,53 +244,3 @@ workbook chờ xem xét hoặc ba member chưa giải nén.
 | `source_archive`, `archive_member` | Path ZIP dùng khi giải nén và member gốc (provenance lịch sử, ZIP không còn tại path cũ); trống với nguồn tải trực tiếp |
 | `previous_path` | Path lịch sử trước lần audit đầu đối với file có sẵn; trống với file mới giải nén hoặc tải trực tiếp |
 | `pre_cleanup_path` | Path ngay trước lần chuẩn hóa bên trong dataset ngày 17/12/2026; ánh xạ một-một sang `path` hiện tại, kể cả hai file giữ nguyên vị trí |
-
-Đã đối chiếu manifest với mọi file payload cuối cùng, kiểm tra đường dẫn duy
-nhất, kích thước/hash và nguồn giải nén. Toàn bộ file dữ liệu cũ được bảo toàn
-tại path mới trong lần audit trước; README hướng dẫn được cập nhật riêng.
-Raw payload và archive bị Git ignore; README, inventory và manifest được phép
-track. Quy tắc review vẫn giữ nguyên cho dữ liệu review tương lai. Đầu ra dưới
-`interim/`, `processed/` cũng bị ignore,
-giữ ngoại lệ `.gitkeep` hiện có.
-
-Lần chuẩn hóa ngày 17/12/2026 đối chiếu toàn bộ manifest với snapshot Git
-`67435b3`: đủ 1.522 nguồn, 1.520 path thay đổi, size/SHA-256 và các cột
-provenance cũ giữ nguyên. Kiểm tra lại số dòng split, ID query/corpus của
-ACORD, tham chiếu TXT của MAUD và biên token span ContractNER. ContractNLI
-ánh xạ được 606 nguồn; PDF ID 350 vẫn thiếu như đã ghi từ trước. CUAD giữ
-510 PDF, 200 TXT và 13.823 answer span khớp context; bốn title cần mapping
-và phần TXT thiếu vẫn là giới hạn ở mục 4. Các file DOCX/XLSX qua kiểm tra
-ZIP CRC. Đủ 1.522 payload bị Git ignore, 29 link nội bộ tồn tại và diff
-không có lỗi khoảng trắng. Kết quả xác nhận sắp xếp file; chất lượng nhãn
-và benchmark: **NOT RUN**.
-
-Validation dùng đọc JSON/CSV/TSV/DOCX/PDF tài liệu hướng dẫn, SHA-256, đối chiếu
-member ZIP, `git check-ignore --no-index --stdin`, kiểm tra link nội bộ và
-`git diff --check`. Phiên bổ sung chỉ tải ContractNER đã được người dùng yêu
-cầu, không chạy model/API tính phí/GPU hoặc commit/push. Giữ nguyên các thay
-đổi README/banner có sẵn của người dùng.
-
-| Kiểm tra ở lần audit trước khi tải ContractNER | Kết quả lịch sử |
-| --- | --- |
-| File có trước task, ngoài README được viết lại | PASS: 747 file giữ nguyên byte, gồm archive, CUAD, workbook review và `.gitkeep` |
-| Manifest so với toàn bộ raw payload cuối | PASS: 1.521 path duy nhất, size và SHA-256 khớp |
-| File được giải nén so với member ZIP | PASS: 776 file; cả ba ZIP qua kiểm tra CRC |
-| Member không giải nén | PASS: ba member vẫn trong archive, hash khớp |
-| Git ignore | PASS: 1.526 path payload/probe bị ignore, năm path hướng dẫn/manifest/`.gitkeep` được phép track |
-| Link nội bộ trong README chính và ba tài liệu dữ liệu | PASS: 17 đích tồn tại |
-| Source/test/examples và whitespace diff | PASS: không thay đổi code, không lỗi khoảng trắng |
-| Ground truth trang, benchmark và model | NOT RUN; chưa đủ mapping/nhãn đã rà |
-
-## 11. Việc tiếp theo
-
-Người duy trì thực hiện mốc 2 trong [roadmap](../../docs/roadmap.md): chọn một
-nhóm nhỏ hợp đồng CUAD đủ nguồn và quyền dùng; tạo mapping title → PDF và
-đối chiếu từng span với text/trang mà trình đọc hiện tại trả về. Khóa nhóm
-hợp đồng trùng, kiểm tra gần trùng rồi mới chia tập ngoài raw. Viết/rà truy vấn
-tự nhiên, cả câu không có đáp án; không dùng test để chọn prompt/model/ngưỡng.
-
-Sau khi có ground truth dẫn trang đã xác minh, mới chạy đánh giá BM25. ACORD
-phù hợp cho nhánh đánh giá ranking riêng khi cần; ContractNLI/MAUD/ContractNER
-không thay thế bước kiểm chứng trang nguồn. Các blocker hiện tại là quyền
-nguồn cụ thể, mapping span/trang, split theo hợp đồng và annotation chưa được
-rà thủ công; không có kết quả benchmark từ task này.
