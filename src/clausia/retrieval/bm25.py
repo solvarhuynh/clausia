@@ -1,6 +1,7 @@
 """Xếp hạng đoạn bằng BM25 trong phạm vi một tập đoạn."""
 
 import math
+import unicodedata
 from collections import Counter
 
 from clausia.ingest.chunking import WORD
@@ -10,8 +11,20 @@ K1 = 1.2
 B = 0.75
 
 
+# "toà" và "tòa" là hai cách đặt dấu của cùng một từ, và hợp đồng dùng lẫn cả hai.
+_TONES = dict(
+    zip(
+        "oà oá oả oã oạ oè oé oẻ oẽ oẹ uỳ uý uỷ uỹ uỵ".split(),
+        "òa óa ỏa õa ọa òe óe ỏe õe ọe ùy úy ủy ũy ụy".split(),
+        strict=True,
+    )
+)
+
+
 def tokenize(text: str) -> list[str]:
-    return [word.casefold() for word in WORD.findall(text)]
+    """Truy vấn có thể được dán ở dạng tách dấu, nên cũng phải đưa về NFC như hợp đồng."""
+    words = (word.casefold() for word in WORD.findall(unicodedata.normalize("NFC", text)))
+    return [word[:-2] + _TONES.get(word[-2:], word[-2:]) for word in words]
 
 
 class BM25Index:

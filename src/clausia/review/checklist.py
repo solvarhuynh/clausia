@@ -150,7 +150,7 @@ RULES = (
         r"\b(?:exclusive )?jurisdiction\b",
         r"giải quyết tranh chấp",
         r"trọng tài",
-        r"tòa án",
+        r"t(?:òa|oà) án",
     ),
     _rule(
         "confidentiality",

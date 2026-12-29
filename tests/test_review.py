@@ -1,3 +1,4 @@
+import time
 import unicodedata
 
 import pytest
@@ -115,3 +116,52 @@ def test_decomposed_vietnamese_is_read_like_typed_text():
     data = unicodedata.normalize("NFD", "Chấm dứt hợp đồng").encode()
     (page,) = read_pages("c.txt", data)
     assert tokenize(page.text) == ["chấm", "dứt", "hợp", "đồng"]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Hiệu lực từ tháng 5 năm 2026.", [("date", "tháng 5 năm 2026")]),
+        ("Thanh toán trong Quý 1 năm 2026.", []),
+        ("Ký 2026-05-01, hết hạn 01.05.2027.", [("date", "2026-05-01"), ("date", "01.05.2027")]),
+        ("Báo trước ba mươi (30) ngày.", [("duration", "ba mươi (30) ngày")]),
+        ("Thời hạn hai (02) năm.", [("duration", "hai (02) năm")]),
+        (
+            "Giá 5.000.000đ, phạt 8 phần trăm.",
+            [("money", "5.000.000đ"), ("percent", "8 phần trăm")],
+        ),
+        # Trong một câu, thứ tự theo vị trí chứ không theo loại.
+        ("Sau 12 tháng trả $5.", [("duration", "12 tháng"), ("money", "$5")]),
+    ],
+)
+def test_vietnamese_terms_in_reading_order(text, expected):
+    source = pages(text)
+    terms = key_terms(source)
+    assert [(t.kind, t.value) for t in terms] == expected
+    check_offsets([t.source for t in terms], source)
+
+
+def test_both_tone_placements_are_the_same_word():
+    assert tokenize("Toà án, thoả thuận, huỷ") == tokenize("Tòa án, thỏa thuận, hủy")
+    items = {item.id: item.matches for item in review(pages("Do Toà án nhân dân xử."))}
+    assert items["dispute"]
+
+
+def test_inserted_sentence_does_not_shift_the_pairs():
+    old = "Rent is ten dollars each month. Notice is thirty days in writing."
+    new = "Pets are allowed. Rent is nine dollars each month. Notice is sixty days in writing."
+    changes = compare(pages(old), pages(new))
+    assert [c.kind for c in changes] == ["added", "changed", "changed"]
+    assert "ten" in changes[1].before.text and "nine" in changes[1].after.text
+
+
+def test_dot_leaders_are_not_sentences():
+    assert compare(pages("Fees . . . . . 3"), pages("Fees . . . 3")) == []
+
+
+@pytest.mark.parametrize("text", ["1," * 100_000, "$1 a. " * 20_000], ids=["dãy số", "số tiền"])
+def test_many_numbers_do_not_hang(text):
+    started = time.perf_counter()
+    key_terms(pages(text))
+    # Bản cũ mất hơn 30 giây với một phần của dữ liệu này.
+    assert time.perf_counter() - started < 10
