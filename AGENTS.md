@@ -1,7 +1,7 @@
 # Hướng dẫn làm việc với Clausia
 
-Clausia là dự án cá nhân về rà soát hợp đồng trước khi ký, đồng thời là nơi người duy trì học CV, NLP, LLM và RAG.
-[Roadmap](docs/roadmap.md) · [Kiến trúc](docs/architecture.md)
+Clausia là sản phẩm rà soát hợp đồng cho công ty, do Trang và Nghĩa cùng duy trì, đồng thời là nơi hai người học CV, NLP, LLM và RAG.
+[Sản phẩm](docs/product.md) · [Roadmap](docs/roadmap.md) · [Chia task](docs/tasks.md) · [Kiến trúc](docs/architecture.md) · [Cách làm việc](CONTRIBUTING.md)
 
 ## Bắt đầu và bàn giao
 
@@ -10,11 +10,16 @@ Clausia là dự án cá nhân về rà soát hợp đồng trước khi ký, đ
 2. Chọn một đầu ra người dùng có thể kiểm tra. Ghi cách tái hiện, kết quả kiểm tra và giới hạn thực tế. Tài liệu viết
    tiếng Việt UTF-8; sửa liên kết khi di chuyển file.
 3. Chạy `ruff check .`, `ruff format --check .`, `pytest -q`, và `npm run build` khi sửa giao diện.
-4. Rà diff trước khi stage từng path. Chỉ commit hoặc push theo yêu cầu. Dự án dùng một nhánh `main`.
+4. Rà diff trước khi stage từng path. Chỉ commit hoặc push theo yêu cầu. Làm trên nhánh `ten/viec`, vào `main` qua PR do người kia review.
+
+## Phụ trách
+
+Mỗi module có một người phụ trách, ghi trong [docs/tasks.md](docs/tasks.md). Hỏi trước khi sửa module của người không có mặt trong phiên làm
+việc. `vision`, `storage`, `jobs`, `training` chỉ được tạo khi có code chạy được.
 
 ## Lab
 
-Các module mà đề trong `labs/` yêu cầu là phần người duy trì tự viết để học. Khi được hỏi, hãy giải thích, gợi ý và
+Các module mà đề trong `labs/` yêu cầu là phần người phụ trách tự viết để học. Khi được hỏi, hãy giải thích, gợi ý và
 review. Chỉ viết lời giải khi được yêu cầu rõ. Không sửa test của lab để làm nó xanh.
 
 ## Ranh giới kỹ thuật

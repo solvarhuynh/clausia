@@ -35,7 +35,6 @@ data/raw/*
 !data/raw/manifest.csv
 data/interim/*
 data/processed/*
-!data/processed/.gitkeep
 
 # Testing and Pytest
 .pytest_cache/

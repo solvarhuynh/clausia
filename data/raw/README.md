@@ -6,13 +6,13 @@ Dữ liệu chuyển đổi và tập đánh giá chuẩn bị sau này nằm ng
 
 ## Các dataset
 
-| Dataset | Nội dung | Vai trò với Clausia | Trên máy |
-| --- | --- | --- | --- |
-| [CUAD v1](https://www.atticusprojectai.org/cuad) | 510 hợp đồng thương mại tiếng Anh, 41 nhóm điều khoản; có PDF và nhãn span. | Ưu tiên xây tập đánh giá tìm điều khoản và mở trang PDF, sau khi đối chiếu nhãn với trang gốc. | 510 PDF, 200 TXT và annotation. |
-| [ACORD](https://www.atticusprojectai.org/acord) | 3.931 đoạn điều khoản, 114 truy vấn, điểm liên quan do chuyên gia đánh giá. | Nghiên cứu xếp hạng điều khoản trên corpus; không có PDF hoặc số trang. | Corpus, truy vấn, 126.659 qrels và biến thể truy vấn. |
-| [ContractNLI](https://stanfordnlp.github.io/contract-nli/) | 607 thỏa thuận bảo mật, 17 giả thuyết, nhãn suy luận và evidence span. | Nghiên cứu suy luận và định vị bằng chứng; cần ánh xạ span về trang PDF. | Có text/nhãn cho 607 tài liệu, 606 file nguồn; thiếu một PDF nguồn. |
-| [MAUD v1](https://www.atticusprojectai.org/maud) | 152 hợp đồng sáp nhập, 92 câu hỏi; 39.231 dòng nhãn. | Nghiên cứu đọc hiểu và phân loại; có TXT, không có PDF/trang. | 152 TXT và ba CSV upstream. |
-| [ContractNER](https://huggingface.co/datasets/agilelab-org/ContractNER_Dataset) | 3.399 đoạn hợp đồng tiếng Anh, 18 loại thực thể; annotation theo vị trí token. | Thử nghiệm nhận diện thực thể như các bên, ngày hiệu lực và số tiền. | Đã tải: 3.241 train, 158 test; khoảng 5,62 MiB. |
+| Dataset | Nội dung | Dùng cho |
+| --- | --- | --- |
+| [CUAD v1](https://www.atticusprojectai.org/cuad) | 510 hợp đồng thương mại tiếng Anh, 41 nhóm điều khoản, có PDF và vị trí nhãn | Tìm điều khoản, chia đoạn, phân loại, tạo trang giả scan |
+| [ACORD](https://www.atticusprojectai.org/acord) | 3.931 đoạn điều khoản, 114 truy vấn, điểm liên quan do chuyên gia chấm | Xếp hạng điều khoản |
+| [ContractNLI](https://stanfordnlp.github.io/contract-nli/) | 607 thỏa thuận bảo mật, 17 giả thuyết, nhãn suy luận và bằng chứng | Suy luận trên điều khoản |
+| [MAUD v1](https://www.atticusprojectai.org/maud) | 152 hợp đồng sáp nhập, 92 câu hỏi | Đọc hiểu; chưa lab nào dùng |
+| [ContractNER](https://huggingface.co/datasets/agilelab-org/ContractNER_Dataset) | 3.399 đoạn hợp đồng, 18 loại thực thể | Trích các bên, ngày, số tiền |
 
 ## Cấu trúc bên trong mỗi dataset
 
@@ -83,35 +83,14 @@ upstream, trỏ tới các path cục bộ này; cây thư mục đã khác gói
 Với ContractNLI, tìm basename của `file_name` trong `documents/` theo định dạng.
 
 Payload nằm ngoài Git. Chỉ hướng dẫn, kiểm kê và manifest được phép track.
-`manifest.csv` ghi path hiện tại, size, SHA-256, nguồn archive/member, path
-lịch sử và `pre_cleanup_path` để tra vị trí ngay trước lần chuẩn hóa này.
 
 ## Đọc trước khi sử dụng
 
-- [Kiểm kê chi tiết](DATA_INVENTORY.md): schema, split, giấy phép, độ đầy đủ,
-  các bản trùng và giới hạn đánh giá.
-- [Manifest file](manifest.csv): 1.522 dòng dữ liệu, tương ứng 1.522 file
-  trong `datasets/`; không chứa nội dung hợp đồng.
+- [Kiểm kê](DATA_INVENTORY.md): schema, split, giấy phép, bản trùng và giới hạn đánh giá của từng dataset. Mọi số liệu nằm ở đó.
+- [Manifest](manifest.csv): path, SHA-256 và nguồn gốc của từng file.
+- [Dữ liệu còn thiếu](../../docs/data-gaps.md): lab nào dùng được dataset nào, và cần tự làm thêm gì.
 
-Đã đối chiếu SHA-256 trước/sau cho đủ 1.522 file, tổng 437.913.093 byte;
-không thay đổi byte hoặc xóa file nguồn. Đã bỏ 72 thư mục cũ sau khi chuyển
-hết nội dung. Các bản trùng được nhãn tham chiếu bằng ID khác nhau vẫn giữ;
-28 XLSX CUAD phục vụ đối chiếu nhãn, chưa xác nhận tương đương hoàn toàn với
-CSV/JSON. Không phát hiện cache, file tải dở hay bản xuất dư có thể xóa an toàn.
+Các split upstream được giữ nguyên, kể cả chỗ rò rỉ giữa train và test của ContractNLI và MAUD. Loại phần trùng trước khi dùng để chọn model
+hoặc báo kết quả.
 
-Ba ZIP gốc và thư mục review của lần kiểm kê trước không còn tại các path cũ;
-inventory giữ metadata lịch sử.
-
-Các split upstream được giữ nguyên. ContractNLI có một cặp file giống hệt nhau
-ở train/test; MAUD có 152 mã hợp đồng cùng xuất hiện ở cả ba tập. Chưa dùng
-những split này để chọn model hoặc công bố kết quả. Chưa dataset nào có ánh xạ
-span → trang PDF đã được Clausia kiểm chứng.
-
-ContractNER được đếm trực tiếp từ JSONL: tổng 3.399 đoạn, khác số 3.240 trong
-card. Có ID lặp trong test và giữa train/test; khi xử lý cần phân biệt split
-và số dòng, không dùng `id` làm khóa toàn cục. Chưa phát hiện text giống hệt
-nhau giữa hai split; chưa kiểm tra độc lập theo hợp đồng gốc.
-
-Dữ liệu chuyển đổi sau này đặt trong `data/interim/`; tập đánh giá đã chuẩn bị
-đặt trong `data/processed/`. Chưa tạo `interim/` vì chưa có đầu ra chuyển đổi.
-Xem [mốc tạo tập đánh giá](../../docs/roadmap.md) trước khi thực hiện.
+Dữ liệu chuyển đổi đặt trong `data/interim/`; tập đánh giá đã chuẩn bị đặt trong `data/processed/`.

@@ -60,7 +60,8 @@ Principal Life Insurance Company - Broker Dealer Marketing and Servicing Agreeme
   giấy phép của từng hợp đồng gốc và dẫn thêm privacy policy/disclaimer;
   quyền tái phân phối từng tài liệu gốc cần kiểm tra theo mục đích sử dụng.
 - **Khuyến nghị:** giữ; dùng trước cho tập đánh giá PDF nhỏ sau đối chiếu trang.
-  `master_clauses.csv` là bảng chính theo khuyến nghị upstream. Workbook thay
+  `master_clauses.csv` là bảng chính theo khuyến nghị upstream. 28 XLSX dùng để đối chiếu
+  nhãn, chưa xác nhận tương đương hoàn toàn với CSV/JSON. Workbook thay
   thế từng được chuyển sang thư mục review; bản đó không còn trên máy.
 
 ## 3. ACORD

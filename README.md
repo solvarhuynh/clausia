@@ -11,28 +11,38 @@
   <img alt="API: FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&amp;logoColor=white">
 </p>
 
-## Clausia làm gì
+Clausia giúp người sắp ký hợp đồng tìm đúng điều khoản cần đọc và đối chiếu ngay trên bản gốc. Mỗi kết quả đi kèm đoạn
+trích nguyên văn và vị trí trong hợp đồng. Mặc định, hợp đồng được xử lý trên máy của bạn.
 
-Clausia giúp bạn đọc lại hợp đồng trước khi ký. Tải lên một PDF hoặc TXT rồi:
+> Clausia hỗ trợ việc đọc, không thay tư vấn pháp lý.
 
-- **Tìm từ khóa** như `governing law` để xem các đoạn liên quan, được tô ngay trên trang hợp đồng.
-- **Đặt câu hỏi** như "How much notice is required to terminate?". Câu trả lời đi kèm trích dẫn đã đối chiếu với hợp
-  đồng; nếu không trích dẫn nào khớp, Clausia giữ câu trả lời lại.
+## Giao diện
 
-Clausia hỗ trợ việc đọc, không thay tư vấn pháp lý.
+![Màn hình tra cứu: điều khoản chấm dứt được tô trên hợp đồng mẫu](frontend/assets/workspace.png)
 
-| Phần | Trạng thái |
-| --- | --- |
-| Tìm kiếm BM25 | Chạy cục bộ trên CPU. Hit@5 0,49 trên CUAD validation ([cách đo](docs/results.md)) |
-| Hỏi đáp | Cần Ollama trên máy. Code đã có, chưa thử với model thật |
-| Rà soát, so sánh hai phiên bản | API chạy được, không cần LLM ([kết quả đo](docs/results.md)). Chưa có giao diện |
-| Trợ lý chat | API tự chọn chức năng theo tin nhắn. Chưa có giao diện, chưa thử với model thật |
-| PDF scan | Chưa hỗ trợ; giao diện báo các trang cần OCR |
-| Embedding, rerank, OCR, fine-tune | Đang làm qua [các lab](labs/README.md) |
+<details>
+<summary>Màn hình bắt đầu</summary>
 
-## Chạy cục bộ
+![Màn hình bắt đầu: chọn hợp đồng hoặc dùng bản mẫu](frontend/assets/start.png)
 
-Cần Python 3.10+, Node.js 18+ và npm. Mở PowerShell tại thư mục gốc.
+</details>
+
+## Chức năng
+
+| Chức năng | Mô tả | Trạng thái |
+| --- | --- | --- |
+| Tìm điều khoản | Tìm theo từ khóa hoặc 9 điều khoản có sẵn, tô đoạn khớp trên PDF/TXT | Dùng được |
+| Phiếu trích dẫn | Lưu các đoạn cần xem lại, rồi in hoặc chép | Dùng được |
+| Hỏi AI | Trả lời kèm trích dẫn đã đối chiếu; không trích dẫn nào khớp thì giữ câu trả lời lại | Cần Ollama, chưa thử với model thật |
+| Rà soát và so sánh | Liệt kê mục nên đọc kỹ, ngày, số tiền và khác biệt giữa hai phiên bản | Chỉ có API |
+| Trợ lý chat | Chọn chức năng phù hợp theo tin nhắn | Chỉ có API, chưa thử với model thật |
+| Đọc PDF scan | Nhận dạng chữ trên trang ảnh | Chưa hỗ trợ |
+
+Tìm kiếm BM25 đạt Hit@5 0,49 trên tập validation của CUAD. [Kết quả và cách đo](docs/results.md)
+
+## Bắt đầu
+
+Cần Python 3.10+, Node.js 18+ và npm. Mở PowerShell tại thư mục gốc và chạy backend:
 
 ```powershell
 python -m venv .venv
@@ -40,7 +50,7 @@ python -m venv .venv
 .\.venv\Scripts\python -m uvicorn clausia.api:app --host 127.0.0.1 --port 8000
 ```
 
-Mở terminal thứ hai cho giao diện.
+Mở terminal thứ hai cho giao diện:
 
 ```powershell
 cd frontend
@@ -48,26 +58,19 @@ npm ci
 npm run dev
 ```
 
-Mở [Clausia cục bộ](http://localhost:5173), bấm **Dùng bản mẫu** rồi chọn **Luật áp dụng**.
-Tài liệu API nằm ở [OpenAPI cục bộ](http://127.0.0.1:8000/docs).
+Mở <http://localhost:5173>, bấm **Dùng bản mẫu** rồi chọn **Chấm dứt**. Tài liệu API nằm ở <http://127.0.0.1:8000/docs>.
 
-Để bật hỏi đáp, cài [Ollama](https://ollama.com/download) rồi chạy `ollama pull qwen3.5:4b`. Xem thêm [cách chạy và huấn luyện
-model](docs/running-llm.md).
+Để dùng **Hỏi AI**, cài [Ollama](https://ollama.com/download) rồi chạy `ollama pull qwen3.5:4b`.
+[Hướng dẫn chạy model](docs/running-llm.md)
 
-## Kiểm tra và đánh giá
+## Kiểm tra
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q
 .\.venv\Scripts\ruff check .
-.\.venv\Scripts\python -m clausia.evaluation.cuad --split validation --k 5
-.\.venv\Scripts\python -m clausia.evaluation.run examples/retrieval.jsonl --k 5
 ```
 
-Lệnh thứ ba cần dataset CUAD trên máy. Lệnh cuối đánh giá trên manifest của riêng bạn: mỗi dòng JSON gồm `case_id`,
-`document`, `query` và `evidence`. Mỗi evidence có `page_number` (PDF từ 1, TXT dùng `null`), `start` tính từ 0 và
-`text` nguyên văn. Mảng rỗng nghĩa là câu hỏi không có đáp án.
-
-## Datasets
+## Dữ liệu
 
 | STT | Dataset | Nội dung |
 | --- | --- | --- |
@@ -82,20 +85,35 @@ Dữ liệu tải về nằm ngoài Git. [Cấu trúc dữ liệu cục bộ](da
 ## Cấu trúc repo
 
 ```text
-src/clausia/
-  ingest/       Đọc PDF/TXT, chia đoạn
-  retrieval/    Xếp hạng đoạn
-  generation/   Gọi LLM, kiểm tra trích dẫn
-  review/       Mục nên đọc kỹ, ngày và số tiền, so hai phiên bản
-  assistant/    Trợ lý chat: chọn chức năng rồi chạy
-  evaluation/   Metric, đánh giá trên CUAD, đo trợ lý chat
-  api.py        FastAPI
-frontend/       Giao diện React
-labs/           Đề và test để tự làm từng phần
-tests/          Test của phần đã hoàn thành
-examples/       Hợp đồng tự viết và câu hỏi mẫu
-data/           Dữ liệu trên máy, ngoài Git
-docs/           Kiến trúc, lộ trình, kết quả, paper
+clausia/
+├── src/clausia/
+│   ├── ingest/       # Đọc PDF/TXT, chia đoạn
+│   ├── retrieval/    # Xếp hạng đoạn
+│   ├── generation/   # Gọi LLM, kiểm tra trích dẫn
+│   ├── review/       # Rà soát, so sánh phiên bản
+│   ├── assistant/    # Trợ lý chat
+│   ├── evaluation/   # Đo chất lượng
+│   └── api/          # FastAPI
+├── frontend/         # Giao diện React
+├── labs/             # Đề và test tự làm
+├── tests/            # Test
+├── examples/         # Dữ liệu mẫu
+├── data/             # Dataset, ngoài Git
+└── docs/             # Tài liệu
 ```
 
-[Kiến trúc](docs/architecture.md) · [Lộ trình](docs/roadmap.md) · [Kết quả đo](docs/results.md) · [Model](docs/models.md) · [Dữ liệu còn thiếu](docs/data-gaps.md) · [Papers](docs/papers.md) · [JD mục tiêu](docs/job-fit.md) · [Giấy phép](LICENSE)
+## Tài liệu
+
+- [Sản phẩm](docs/product.md), [lộ trình](docs/roadmap.md) và [kiến trúc](docs/architecture.md)
+- [Chia task](docs/tasks.md) và [cách làm việc trong nhóm](CONTRIBUTING.md)
+- [Kết quả đo](docs/results.md), [chọn model](docs/models.md) và [dữ liệu còn thiếu](docs/data-gaps.md)
+- [Các lab](labs/README.md) và paper theo từng lab
+
+## Thành viên
+
+- Nguyễn Thị Kiều Trang
+- Huỳnh Trung Nghĩa
+
+## Giấy phép
+
+[Apache-2.0](LICENSE)

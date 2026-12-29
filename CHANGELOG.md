@@ -5,8 +5,17 @@ Ghi thay đổi đã thực hiện. Kết quả đo nằm trong [docs/results.md
 
 ## Chưa phát hành
 
+**Thêm**
+
+- Kế hoạch cho nhóm hai người: [sản phẩm](docs/product.md), [lộ trình](docs/roadmap.md) theo mốc, [chia task](docs/tasks.md) và
+  [cách làm việc](CONTRIBUTING.md).
+- Lab 5: xử lý ảnh và OCR, có test. Đề cho lab 14–16.
+- Nhóm gói `cv` cho các lab về ảnh.
+
 **Đổi**
 
+- Tách `clausia.api` thành package và chia giao diện theo chức năng. URL, dữ liệu trả về và lệnh chạy không đổi.
+- Bỏ `docs/papers.md` và `docs/job-fit.md`. Danh sách paper chuyển sang [labs/README.md](labs/README.md).
 - `/contracts/compare` trả thêm `pdf_pages`, `pages_without_text`, `previous_pages_without_text`; `/contracts/chat` thêm
   `previous_pages_without_text`. Trang scan không được so, và giờ API nói rõ điều đó.
 - Lỗi 422 trả một câu tiếng Việt, không lặp lại đầu vào.

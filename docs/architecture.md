@@ -26,7 +26,18 @@ flowchart LR
 | `review` | Rà soát bằng luật: mục nên đọc kỹ, ngày và số tiền, so hai phiên bản | `types` |
 | `assistant` | Chọn chức năng cho tin nhắn rồi chạy | `types`, `retrieval.base`, `generation`, `review` |
 | `evaluation` | Đo trên dữ liệu có nhãn | Tất cả, trừ `api` |
-| `api` | Ghép các bước thành HTTP | Tất cả, trừ `evaluation` |
+| `api` | Ghép các bước thành HTTP; `deps` đọc tệp, mỗi nhóm route một file | Tất cả, trừ `evaluation` |
+
+Các module dưới đây **chưa có**. Chúng được tạo khi có code chạy được, theo đúng luật import này.
+
+| Module | Việc phụ trách | Được import |
+| --- | --- | --- |
+| `vision` | Xử lý ảnh, OCR, bố cục, bảng, chữ ký, con dấu; trả `SourcePage` | `types` |
+| `storage` | Tài khoản, hồ sơ, phiên bản, tệp gốc | `types`, `config` |
+| `jobs` | Nhận việc chạy lâu và chạy ở nền | Tất cả, trừ `api` và `evaluation` |
+| `training` | Chuẩn bị dữ liệu và fine-tune | Tất cả, trừ `api` |
+
+Mỗi module có một người phụ trách, ghi trong [chia task](tasks.md).
 
 Bộ đánh giá gọi đúng class mà API dùng, nên số đo phản ánh sản phẩm.
 
@@ -44,6 +55,20 @@ mở khóa. Mọi lỗi của pypdf khi đọc tệp hỏng đều thành 422.
 
 `ingest.chunking` tách theo dòng trống, rồi cắt đoạn dài bằng cửa sổ 100 từ, bước 80 từ. Mọi đoạn giữ cặp offset
 `[start, end)` theo ký tự Unicode trong trang nguồn. Đoạn không vượt qua ranh giới trang.
+
+### Khối trên trang
+
+PLANNED, thêm vào `types` khi làm lab 6. `SourcePage` sẽ có thêm `blocks`; tìm kiếm, hỏi đáp và rà soát vẫn chỉ đọc `text` cùng offset, nên
+không phải chờ phần đọc ảnh.
+
+```python
+class Block(BaseModel):
+    kind: Literal["title", "text", "table", "signature", "stamp"]
+    start: int  # offset trong SourcePage.text
+    end: int
+    box: tuple[float, float, float, float]  # trái, trên, phải, dưới; tỷ lệ 0–1 theo trang
+    confidence: float | None = None  # chỉ khi engine cung cấp
+```
 
 ## Tìm kiếm
 
@@ -107,6 +132,19 @@ trích dẫn nằm trong bộ nhớ của trang và mất khi đổi tệp hoặ
 - API chưa có xác thực, nên chỉ chạy ở `127.0.0.1`.
 
 ## Quyết định
+
+**30/12/2026: tách `api.py` thành package theo nhóm route.** Hai người làm song song mà không sửa cùng một file. Lệnh chạy
+`clausia.api:app` và mọi URL giữ nguyên. Giao diện cũng chia theo chức năng trong `frontend/src/features/`.
+
+**30/12/2026: OCR nằm trong `vision`, thay cho `ingest`.** OCR kéo theo OpenCV và PaddleOCR. Tách riêng thì người chỉ làm NLP không phải cài
+chúng. `api` chọn đường đọc cho từng trang: có lớp chữ thì dùng `ingest`, trang trống thì dùng `vision`.
+
+**30/12/2026: dùng PostgreSQL cho dữ liệu, tìm vector và hàng đợi. PLANNED, mốc M2.** Khách chỉ phải vận hành và sao lưu một dịch vụ. Tìm
+vector dùng pgvector; job nằm trong một bảng. Tệp gốc nằm trên ổ đĩa của khách. Thêm Redis hay vector database riêng chỉ khi số đo tải cho
+thấy PostgreSQL không đủ. Từ mốc này hợp đồng được ghi ra đĩa, nên phải có tài khoản, phân quyền và xóa theo hạn đi cùng.
+
+**30/12/2026: bản cho khách chạy bằng Docker, web công khai chỉ dùng hợp đồng mẫu. PLANNED, mốc M6.** Hợp đồng ở lại máy khách. Vercel không
+hợp để chạy OCR hay LLM, nên bản demo dùng kết quả đọc trang đã xử lý sẵn. [Sản phẩm](product.md)
 
 **29/12/2026: vẽ PDF bằng pdf.js thay vì mở tab mới.** Người dùng cần thấy đoạn trích ngay trên bản gốc. Thư viện chỉ
 tải khi mở PDF. Font nằm trong bản build nên trình duyệt không gọi máy chủ bên ngoài.

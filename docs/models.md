@@ -54,8 +54,8 @@ Model thắng còn phải được đo trên tập test riêng do người thậ
 | Rerank | 4 | Không rerank; [ms-marco-MiniLM-L6-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2) (2022), [bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3) (2024) | [hs-rerank-1](https://huggingface.co/hindsight-ai/hs-rerank-1) (10/2026), MIT, có bản int8 cho CPU, không công bố tiếng Việt; [Qwen3-Reranker-0.6B](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B) (05/2025) |
 | OCR | 5 | [PP-OCRv6 medium](https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec), Apache-2.0, 0,14 GB cho cả hai model | [SenOCR-Vi](https://huggingface.co/VietAlphaLabs/SenOCR-Vi), Apache-2.0, 959M, chuyên tiếng Việt |
 | Layout | 6 | [docling-layout-heron](https://huggingface.co/docling-project/docling-layout-heron), Apache-2.0, 43M | [PP-DocLayoutV3](https://huggingface.co/PaddlePaddle/PP-DocLayoutV3) |
-| Bảng | 6 | [table-transformer v1.1](https://huggingface.co/microsoft/table-transformer-structure-recognition-v1.1-all), MIT, 29M | — |
-| Chữ ký | 6 | [yolos-tiny-signature](https://huggingface.co/mdefrance/yolos-tiny-signature-detection), Apache-2.0, 6M | — |
+| Bảng | 14 | [table-transformer v1.1](https://huggingface.co/microsoft/table-transformer-structure-recognition-v1.1-all), MIT, 29M | — |
+| Chữ ký | 14 | [yolos-tiny-signature](https://huggingface.co/mdefrance/yolos-tiny-signature-detection), Apache-2.0, 6M | — |
 | NER | 7 | [ModernBERT-base](https://huggingface.co/answerdotai/ModernBERT-base), Apache-2.0, 150M | [gliner2.5-multi](https://huggingface.co/fastino/gliner2.5-multi-v1), không cần train, làm mốc |
 | Phân loại điều khoản | 8 | TF-IDF + logistic regression; ModernBERT-base | [legal-bert](https://huggingface.co/nlpaueb/legal-bert-base-uncased), CC BY-SA 4.0 |
 | NLI | 8 | [nli-deberta-v3-small](https://huggingface.co/cross-encoder/nli-deberta-v3-small), Apache-2.0 | [mDeBERTa-xnli](https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7), MIT, đa ngữ |

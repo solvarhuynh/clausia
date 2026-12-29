@@ -73,6 +73,15 @@ Tập có 79 tin nhắn do AI viết, dùng để chọn model, chưa có ngư�
   dùng.
 - Độ trễ đo trên Ryzen 7 7840HS trong lúc có tiến trình khác chạy, chỉ nên đọc theo bậc độ lớn.
 
+## Đo trên hợp đồng của bạn
+
+```powershell
+.\.venv\Scripts\python -m clausia.evaluation.run examples/retrieval.jsonl --k 5
+```
+
+Mỗi dòng JSON gồm `case_id`, `document`, `query` và `evidence`. Mỗi evidence có `page_number` (PDF từ 1, TXT dùng `null`), `start`
+tính từ 0 và `text` nguyên văn. Mảng rỗng nghĩa là câu hỏi không có đáp án.
+
 ## Chưa đo
 
 OCR, embedding, rerank, chất lượng câu trả lời của LLM, độ trễ của LLM trên máy: **NOT RUN**.
