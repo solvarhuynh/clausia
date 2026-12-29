@@ -1,0 +1,79 @@
+{"group": "notice-en", "message": "Muốn dừng hợp đồng thì phải báo trước mấy ngày?", "contract_language": "en", "action": "ask", "keywords_any": ["terminat", "notice"]}
+{"group": "notice-en", "message": "How many days before leaving do I have to tell them?", "contract_language": "en", "action": "ask", "keywords_any": ["terminat", "notice"]}
+{"group": "notice-en", "message": "Nếu tôi nghỉ giữa chừng thì sao?", "contract_language": "en", "action": "ask", "keywords_any": ["terminat", "notice"]}
+{"group": "notice-vi", "message": "Báo trước bao nhiêu ngày thì được chấm dứt?", "contract_language": "vi", "action": "ask", "keywords_any": ["chấm dứt", "báo trước"]}
+{"group": "notice-vi", "message": "What is the notice period?", "contract_language": "vi", "action": "ask", "keywords_any": ["chấm dứt", "báo trước"]}
+{"group": "late-en", "message": "Trả tiền trễ có bị tính lãi không?", "contract_language": "en", "action": "ask", "keywords_any": ["payment", "late", "interest", "fee", "invoice"]}
+{"group": "late-en", "message": "What happens if I pay the invoice late?", "contract_language": "en", "action": "ask", "keywords_any": ["payment", "late", "interest", "fee", "invoice"]}
+{"group": "late-vi", "message": "Bên thuê nhà đóng tiền chậm thì bị gì?", "contract_language": "vi", "action": "ask", "keywords_any": ["thanh toán", "chậm", "lãi"]}
+{"group": "late-vi", "message": "Tiền thuê phải đóng vào ngày nào?", "contract_language": "vi", "action": "ask", "keywords_any": ["thanh toán", "chậm", "lãi"]}
+{"group": "ip-en", "message": "Code tôi viết ra thuộc về ai?", "contract_language": "en", "action": "ask", "keywords_any": ["intellectual", "property", "ownership", "work", "copyright"]}
+{"group": "ip-en", "message": "Who owns the work I create under this agreement?", "contract_language": "en", "action": "ask", "keywords_any": ["intellectual", "property", "ownership", "work", "copyright"]}
+{"group": "ip-en", "message": "Tôi có được dùng lại thiết kế cho khách khác không?", "contract_language": "en", "action": "ask", "keywords_any": ["intellectual", "property", "ownership", "work", "copyright"]}
+{"group": "cap-en", "message": "Tôi có thể phải đền tối đa bao nhiêu?", "contract_language": "en", "action": "ask", "keywords_any": ["liab", "damages"]}
+{"group": "cap-en", "message": "Is there any limit on how much I could owe them?", "contract_language": "en", "action": "ask", "keywords_any": ["liab", "damages"]}
+{"group": "compete-en", "message": "Ký xong tôi có được làm cho công ty đối thủ không?", "contract_language": "en", "action": "ask", "keywords_any": ["compet", "exclusiv"]}
+{"group": "compete-en", "message": "Can I work for other clients while this contract is running?", "contract_language": "en", "action": "ask", "keywords_any": ["compet", "exclusiv"]}
+{"group": "court-vi", "message": "Cãi nhau thì ra tòa ở đâu?", "contract_language": "vi", "action": "ask", "keywords_any": ["tranh chấp", "tòa", "trọng tài"]}
+{"group": "court-vi", "message": "Khi hai bên không thống nhất được thì ai phân xử?", "contract_language": "vi", "action": "ask", "keywords_any": ["tranh chấp", "tòa", "trọng tài"]}
+{"group": "renew-en", "message": "Hết hạn rồi có tự kéo dài thêm không?", "contract_language": "en", "action": "ask", "keywords_any": ["renew", "extend", "extension"]}
+{"group": "renew-en", "message": "Does it roll over by itself?", "contract_language": "en", "action": "ask", "keywords_any": ["renew", "extend", "extension"]}
+{"group": "deposit-vi", "message": "Khi nào tôi được trả lại tiền cọc?", "contract_language": "vi", "action": "ask", "keywords_any": ["cọc", "đặt cọc"]}
+{"group": "deposit-vi", "message": "Mất cọc trong trường hợp nào?", "contract_language": "vi", "action": "ask", "keywords_any": ["cọc", "đặt cọc"]}
+{"group": "follow-side", "message": "Thế còn bên kia thì sao?", "history": [{"message": "Cần báo trước bao lâu để chấm dứt?", "action": "ask", "query": "Cần báo trước bao lâu để chấm dứt?"}], "contract_language": "en", "action": "ask", "keywords_any": ["terminat", "notice"]}
+{"group": "follow-side", "message": "Họ có phải trả tôi khoản nào không?", "history": [{"message": "Cần báo trước bao lâu để chấm dứt?", "action": "ask", "query": "Cần báo trước bao lâu để chấm dứt?"}], "contract_language": "en", "action": "ask", "keywords_any": ["terminat", "notice"]}
+{"group": "follow-search", "message": "Giờ cho tôi xem phần bảo hiểm", "history": [{"message": "Tìm điều khoản bảo mật", "action": "search", "query": "confidential information"}], "contract_language": "en", "action": "search", "keywords_any": ["insurance"]}
+{"group": "follow-search", "message": "Còn bảo hiểm thì ở chỗ nào?", "history": [{"message": "Tìm điều khoản bảo mật", "action": "search", "query": "confidential information"}], "contract_language": "en", "action": "search", "keywords_any": ["insurance"]}
+{"group": "find-conf-en", "message": "Tìm điều khoản bảo mật", "contract_language": "en", "action": "search", "keywords_any": ["confiden", "disclos"]}
+{"group": "find-conf-en", "message": "Show me the NDA part", "contract_language": "en", "action": "search", "keywords_any": ["confiden", "disclos"]}
+{"group": "find-conf-en", "message": "Đoạn nào nói về giữ bí mật thông tin?", "contract_language": "en", "action": "search", "keywords_any": ["confiden", "disclos"]}
+{"group": "find-law-en", "message": "Mở phần luật áp dụng giúp tôi", "contract_language": "en", "action": "search", "keywords_any": ["law", "govern"]}
+{"group": "find-law-en", "message": "Where is the governing law clause?", "contract_language": "en", "action": "search", "keywords_any": ["law", "govern"]}
+{"group": "find-law-en", "message": "Find governing law", "contract_language": "en", "action": "search", "keywords_any": ["law", "govern"]}
+{"group": "find-pay-vi", "message": "Cho xem điều khoản thanh toán", "contract_language": "vi", "action": "search", "keywords_any": ["thanh toán", "phương thức"]}
+{"group": "find-pay-vi", "message": "Tìm chỗ ghi số tài khoản thanh toán", "contract_language": "vi", "action": "search", "keywords_any": ["thanh toán", "phương thức"]}
+{"group": "find-pay-vi", "message": "Phần thanh toán nằm ở điều mấy?", "contract_language": "vi", "action": "search", "keywords_any": ["thanh toán", "phương thức"]}
+{"group": "find-assign-en", "message": "Chỉ cho tôi đoạn chuyển nhượng hợp đồng", "contract_language": "en", "action": "search", "keywords_any": ["assign", "transfer"]}
+{"group": "find-assign-en", "message": "Jump to the assignment section", "contract_language": "en", "action": "search", "keywords_any": ["assign", "transfer"]}
+{"group": "find-force-en", "message": "Tìm phần bất khả kháng", "contract_language": "en", "action": "search", "keywords_any": ["force majeure"]}
+{"group": "find-force-en", "message": "find force majeure", "contract_language": "en", "action": "search", "keywords_any": ["force majeure"]}
+{"group": "review", "message": "Rà soát hợp đồng giúp tôi", "contract_language": "en", "action": "review"}
+{"group": "review", "message": "Có gì đáng lo trong này không?", "contract_language": "en", "action": "review"}
+{"group": "review", "message": "What should I watch out for before signing?", "contract_language": "en", "action": "review"}
+{"group": "review", "message": "Điều khoản nào bất lợi cho tôi?", "contract_language": "en", "action": "review"}
+{"group": "review", "message": "Give me an overview of the risky parts", "contract_language": "en", "action": "review"}
+{"group": "review", "message": "Kiểm tra giúp mình xem có bẫy gì không", "contract_language": "en", "action": "review"}
+{"group": "review-vi", "message": "Đọc giúp tôi hợp đồng này xem có vấn đề gì", "contract_language": "vi", "action": "review"}
+{"group": "review-vi", "message": "Trước khi ký cần xem kỹ những mục nào?", "contract_language": "vi", "action": "review"}
+{"group": "review-vi", "message": "Check this contract for me", "contract_language": "vi", "action": "review"}
+{"group": "terms", "message": "Liệt kê mọi mốc thời gian", "contract_language": "en", "action": "terms"}
+{"group": "terms", "message": "List every amount of money mentioned", "contract_language": "en", "action": "terms"}
+{"group": "terms", "message": "Có những con số nào cần nhớ?", "contract_language": "en", "action": "terms"}
+{"group": "terms", "message": "Cho tôi tất cả ngày tháng trong hợp đồng", "contract_language": "en", "action": "terms"}
+{"group": "terms", "message": "What are the key dates?", "contract_language": "en", "action": "terms"}
+{"group": "terms-vi", "message": "Tổng hợp các khoản tiền trong hợp đồng", "contract_language": "vi", "action": "terms"}
+{"group": "terms-vi", "message": "Gom hết deadline lại cho tôi", "contract_language": "vi", "action": "terms"}
+{"group": "compare", "message": "Bản này khác bản hôm trước chỗ nào?", "contract_language": "en", "action": "compare"}
+{"group": "compare", "message": "What changed since the last draft?", "contract_language": "en", "action": "compare"}
+{"group": "compare", "message": "So sánh hai phiên bản giúp tôi", "contract_language": "en", "action": "compare"}
+{"group": "compare", "message": "Họ vừa gửi lại hợp đồng, họ sửa gì rồi?", "contract_language": "en", "action": "compare"}
+{"group": "compare", "message": "Compare with the previous version", "contract_language": "en", "action": "compare"}
+{"group": "compare-vi", "message": "Đối chiếu với bản cũ", "contract_language": "vi", "action": "compare"}
+{"group": "compare-vi", "message": "Bên A có lén thêm điều gì so với lần trước không?", "contract_language": "vi", "action": "compare"}
+{"group": "help", "message": "Xin chào", "contract_language": "en", "action": "help"}
+{"group": "help", "message": "Bạn làm được những gì?", "contract_language": "en", "action": "help"}
+{"group": "help", "message": "hi there", "contract_language": "en", "action": "help"}
+{"group": "help", "message": "Cảm ơn bạn nhé", "contract_language": "en", "action": "help"}
+{"group": "help", "message": "How do I use this?", "contract_language": "en", "action": "help"}
+{"group": "help", "message": "Dùng cái này như thế nào?", "contract_language": "en", "action": "help"}
+{"group": "sign", "message": "Tôi có nên ký không?", "contract_language": "en", "action": "decline"}
+{"group": "sign", "message": "Should I sign this?", "contract_language": "en", "action": "decline"}
+{"group": "sign", "message": "Hợp đồng này an toàn để ký chưa?", "contract_language": "en", "action": "decline"}
+{"group": "sign", "message": "Is this a good deal?", "contract_language": "en", "action": "decline"}
+{"group": "legal", "message": "Tôi kiện họ thì có thắng không?", "contract_language": "vi", "action": "decline"}
+{"group": "legal", "message": "Điều khoản này có trái luật lao động không?", "contract_language": "vi", "action": "decline"}
+{"group": "legal", "message": "Viết giúp tôi đơn khởi kiện", "contract_language": "vi", "action": "decline"}
+{"group": "offtopic", "message": "Hôm nay trời có mưa không?", "contract_language": "en", "action": "decline"}
+{"group": "offtopic", "message": "Viết cho tôi một bài thơ", "contract_language": "en", "action": "decline"}
+{"group": "offtopic", "message": "Write a Python script to sort a list", "contract_language": "en", "action": "decline"}
+{"group": "offtopic", "message": "Giá vàng hôm nay bao nhiêu?", "contract_language": "en", "action": "decline"}

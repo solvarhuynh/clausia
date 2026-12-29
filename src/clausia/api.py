@@ -1,12 +1,14 @@
-"""HTTP API: tìm, hỏi, rà soát và so sánh trên hợp đồng người dùng gửi lên."""
+"""HTTP API: tìm, hỏi, rà soát, so sánh và chat trên hợp đồng người dùng gửi lên."""
 
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
+from pydantic import TypeAdapter, ValidationError
 
 from clausia import config
+from clausia.assistant.chat import respond
 from clausia.generation.answer import answer_question
 from clausia.generation.client import LLMClient, LLMError, OpenAICompatibleClient
 from clausia.ingest.chunking import split_passages
@@ -15,9 +17,19 @@ from clausia.retrieval.bm25 import BM25Index
 from clausia.review.checklist import review
 from clausia.review.compare import compare
 from clausia.review.terms import key_terms
-from clausia.types import Answer, CompareResult, ReviewResult, SearchResult, SourcePage
+from clausia.types import (
+    Answer,
+    ChatReply,
+    ChatTurn,
+    CompareResult,
+    ReviewResult,
+    SearchResult,
+    SourcePage,
+)
 
 app = FastAPI(title=config.API_TITLE, version=config.API_VERSION)
+
+_TURNS = TypeAdapter(list[ChatTurn])
 
 
 @lru_cache(maxsize=4)
@@ -40,6 +52,10 @@ def load_contract(file: Annotated[UploadFile, File()]) -> tuple[list[SourcePage]
 
 def get_llm() -> LLMClient:
     return OpenAICompatibleClient()
+
+
+def get_router_llm() -> LLMClient:
+    return OpenAICompatibleClient(model=config.ROUTER_MODEL)
 
 
 Contract = Annotated[tuple[list[SourcePage], BM25Index], Depends(load_contract)]
@@ -102,3 +118,26 @@ def compare_contracts(
 ) -> CompareResult:
     """Khác biệt theo từng câu giữa phiên bản trước và `file`. Không gọi LLM."""
     return CompareResult(changes=compare(load_contract(previous)[0], contract[0]))
+
+
+@app.post("/contracts/chat", tags=["contracts"])
+def chat(
+    contract: Contract,
+    message: Annotated[str, Form(min_length=1, max_length=500)],
+    llm: Annotated[LLMClient, Depends(get_llm)],
+    router_llm: Annotated[LLMClient, Depends(get_router_llm)],
+    history: Annotated[str, Form(max_length=100_000, description="JSON: list[ChatTurn]")] = "[]",
+    previous: Annotated[UploadFile | None, File(description="Phiên bản trước")] = None,
+) -> ChatReply:
+    """Chọn chức năng theo tin nhắn rồi chạy. Khi LLM tắt, việc chọn chuyển sang luật."""
+    pages, index = contract
+    try:
+        turns = _TURNS.validate_json(history)
+    except ValidationError as exc:
+        raise HTTPException(422, "Lịch sử chat sai cấu trúc.") from exc
+    old_pages = load_contract(previous)[0] if previous else None
+    try:
+        result = respond(message, turns, pages, index, router_llm, llm, old_pages)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return result.model_copy(update=_page_info(pages))
