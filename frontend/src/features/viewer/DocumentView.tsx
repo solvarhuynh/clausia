@@ -1,10 +1,10 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
-import type { Target } from "../types/contract";
-import { isPdf } from "../utils/contract";
-import { ArrowDown, ArrowUp, External, Minus, Plus } from "./icons";
+import type { Target } from "../../types/contract";
+import { isPdf } from "../../utils/contract";
+import { ArrowDown, ArrowUp, External, Minus, Plus } from "../../components/icons";
 import { TextSheet } from "./TextSheet";
-import type { Loaded } from "./Workspace";
+import type { Loaded } from "../search/Workspace";
 
 // pdf.js nặng, chỉ tải khi người dùng mở PDF.
 const PdfSheets = lazy<ComponentType<SheetsProps>>(() =>

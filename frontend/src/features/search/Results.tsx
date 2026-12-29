@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { Entry, Passage, Saved } from "../types/contract";
-import { clauseOf, passagesOf, placeOf } from "../utils/clauses";
-import type { Language } from "../utils/contract";
-import { Strip } from "./ClauseMap";
-import { ArrowLeft, ArrowRight, Bookmark, Check, Copy } from "./icons";
+import type { Entry, Passage, Saved } from "../../types/contract";
+import { clauseOf, passagesOf, placeOf } from "../../utils/clauses";
+import type { Language } from "../../utils/contract";
+import { Strip } from "../../components/ClauseMap";
+import { ArrowLeft, ArrowRight, Bookmark, Check, Copy } from "../../components/icons";
 
 const FIRST_SHOWN = 5;
 const MAX_OCR_PAGES = 12;

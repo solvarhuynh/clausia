@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import type { Saved } from "../types/contract";
-import { placeOf } from "../utils/clauses";
-import { Close } from "./icons";
+import type { Saved } from "../../types/contract";
+import { placeOf } from "../../utils/clauses";
+import { Close } from "../../components/icons";
 
 interface Props {
   fileName: string;

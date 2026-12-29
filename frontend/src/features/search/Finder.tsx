@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
-import type { Mode } from "../types/contract";
-import { ArrowRight, Close, Search } from "./icons";
+import type { Mode } from "../../types/contract";
+import { ArrowRight, Close, Search } from "../../components/icons";
 
 const COPY = {
   search: { label: "Từ khóa", placeholder: "Tìm từ khóa khác…", action: "Tìm", maxLength: 200 },

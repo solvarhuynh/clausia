@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import sample from "../assets/sample-contract.txt?raw";
-import { ClauseMap } from "./ClauseMap";
-import type { ClauseRow } from "./ClauseMap";
-import { Logo } from "./Logo";
+import sample from "../../assets/sample-contract.txt?raw";
+import { ClauseMap } from "../../components/ClauseMap";
+import type { ClauseRow } from "../../components/ClauseMap";
+import { Logo } from "../../components/Logo";
 
 const paragraphs = sample.trim().split(/\n\n/);
 

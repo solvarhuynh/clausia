@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { detectLanguage } from "../utils/contract";
-import { toUtf16Offset } from "../utils/locate";
-import { scrollBehavior } from "../utils/motion";
+import { detectLanguage } from "../../utils/contract";
+import { toUtf16Offset } from "../../utils/locate";
+import { scrollBehavior } from "../../utils/motion";
 import type { SheetsProps } from "./DocumentView";
 
 export function TextSheet({ file, width, target, onLoaded, onError }: SheetsProps) {

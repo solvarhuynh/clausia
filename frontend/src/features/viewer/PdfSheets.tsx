@@ -3,10 +3,10 @@ import type { CSSProperties } from "react";
 import * as pdfjs from "pdfjs-dist";
 import type { PDFPageProxy } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import type { Target } from "../types/contract";
-import { detectLanguage } from "../utils/contract";
-import { locatePassage } from "../utils/locate";
-import { scrollBehavior } from "../utils/motion";
+import type { Target } from "../../types/contract";
+import { detectLanguage } from "../../utils/contract";
+import { locatePassage } from "../../utils/locate";
+import { scrollBehavior } from "../../utils/motion";
 import type { SheetsProps } from "./DocumentView";
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;

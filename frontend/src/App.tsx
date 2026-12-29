@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Start } from "./components/Start";
-import { Workspace } from "./components/Workspace";
+import { Start } from "./features/start/Start";
+import { Workspace } from "./features/search/Workspace";
 import { ACCEPT, checkFile } from "./utils/contract";
 import { transition } from "./utils/motion";
 

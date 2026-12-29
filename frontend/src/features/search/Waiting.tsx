@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Mode } from "../types/contract";
+import type { Mode } from "../../types/contract";
 
 export function Waiting({ mode }: { mode: Mode }) {
   const [seconds, setSeconds] = useState(0);

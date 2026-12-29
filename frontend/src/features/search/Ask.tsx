@@ -1,7 +1,7 @@
-import type { Entry } from "../types/contract";
-import { CLAUSES } from "../utils/clauses";
-import type { Language } from "../utils/contract";
-import { ArrowRight } from "./icons";
+import type { Entry } from "../../types/contract";
+import { CLAUSES } from "../../utils/clauses";
+import type { Language } from "../../utils/contract";
+import { ArrowRight } from "../../components/icons";
 
 interface Props {
   language: Language;
