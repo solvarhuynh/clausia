@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="frontend/assets/banner.svg" alt="Clausia" width="60%">
+  <img src="frontend/assets/clausia.gif" alt="Clausia" width="60%">
 </p>
 
 <p align="center"><strong>Trợ lý rà soát hợp đồng trước khi ký</strong></p>
