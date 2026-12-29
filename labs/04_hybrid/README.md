@@ -42,7 +42,7 @@ ACORD validation chỉ có 6 truy vấn, nên dùng nó để kiểm tra code. M
 
 - `pytest labs/04_hybrid -q` xanh.
 - `docs/results.md` có bảng chất lượng cùng độ trễ, và quyết định cấu hình mặc định cho API.
-- Nếu hybrid thắng, thay `BM25Index` trong `src/clausia/api.py`. Bộ đánh giá và API phải dùng cùng một class.
+- Nếu hybrid thắng, thay `BM25Index` trong `src/clausia/api/deps.py`. Bộ đánh giá và API phải dùng cùng một class.
 
 ## Câu hỏi phỏng vấn
 
