@@ -1,5 +1,7 @@
 """Chạy chức năng đã chọn và gói kết quả cho giao diện."""
 
+import unicodedata
+
 from clausia.assistant.router import (
     Route,
     RouteRequest,
@@ -37,6 +39,8 @@ def respond(
     llm: LLMClient,
     previous: list[SourcePage] | None = None,
 ) -> ChatReply:
+    # Mẫu của luật viết ở dạng NFC; tin nhắn dán từ PDF hoặc macOS có thể ở dạng tách dấu.
+    message = unicodedata.normalize("NFC", message)
     request = RouteRequest(message, history, detect_language(pages))
     try:
         route = route_with_model(request, router_llm)
@@ -111,7 +115,7 @@ def _run(
         return reply(
             f"Có {len(changes)} thay đổi so với phiên bản trước."
             if changes
-            else "Hai phiên bản có cùng câu chữ.",
+            else "Hai phiên bản có cùng câu chữ ở những trang đọc được.",
             changes=changes,
         )
 

@@ -33,10 +33,14 @@ Bộ đánh giá gọi đúng class mà API dùng, nên số đo phản ánh s�
 ## Đọc và chia đoạn
 
 Văn bản được đưa về Unicode NFC khi đọc, vì một số PDF tách dấu tiếng Việt thành ký tự riêng. Mọi offset tính trên văn bản NFC.
+Từ khóa và tin nhắn cũng được đưa về NFC trước khi so.
 
 `ingest.reader` nhận tối đa 8 MiB, 200 trang PDF hoặc một triệu ký tự. PDF giữ số trang vật lý từ 1; TXT có
 `page_number = null`. Trang không có lớp chữ được liệt kê trong `pages_without_text`. Nếu cả file không có chữ,
 API trả 422.
+
+PDF chỉ khóa quyền in hoặc sửa vẫn đọc được. Nếu PDF đó mã hóa AES thì máy phải có gói `cryptography`; thiếu gói này, API báo cần
+mở khóa. Mọi lỗi của pypdf khi đọc tệp hỏng đều thành 422.
 
 `ingest.chunking` tách theo dòng trống, rồi cắt đoạn dài bằng cửa sổ 100 từ, bước 80 từ. Mọi đoạn giữ cặp offset
 `[start, end)` theo ký tự Unicode trong trang nguồn. Đoạn không vượt qua ranh giới trang.
@@ -44,7 +48,7 @@ API trả 422.
 ## Tìm kiếm
 
 `BM25Index` tính độ hiếm của từ trong phạm vi một hợp đồng và chỉ trả đoạn có điểm dương. Khi bằng điểm, đoạn đứng
-trước xếp trước. BM25 bỏ sót điều khoản diễn đạt bằng từ khác và không tìm được bằng ngôn ngữ khác với hợp đồng.
+trước xếp trước. Hai cách đặt dấu như "toà" và "tòa" được tính là một từ. BM25 bỏ sót điều khoản diễn đạt bằng từ khác và không tìm được bằng ngôn ngữ khác với hợp đồng.
 
 ## Hỏi đáp
 
@@ -62,11 +66,16 @@ phép đo này thuộc lab 9.
 | LLM quá thời gian | 504 |
 | LLM lỗi hoặc trả sai định dạng | 502 |
 
+Mọi lỗi có dạng `{"detail": "câu tiếng Việt"}`. Lỗi 422 không lặp lại đầu vào, vì đầu vào có thể là câu chữ của hợp đồng.
+
 ## Rà soát không cần LLM
 
 `review.checklist` dò 14 mục bằng mẫu câu chữ Anh–Việt, `review.terms` gom ngày, số tiền, tỷ lệ và thời hạn, `review.compare` so hai
-phiên bản theo từng câu. Kết quả luôn là câu chữ có vị trí trong hợp đồng. Thấy một mục không có nghĩa là điều khoản có lợi; không thấy
+phiên bản theo từng câu và ghép câu cũ với bản sửa giống nó nhất. Kết quả luôn là câu chữ có vị trí trong hợp đồng. Thấy một mục không có nghĩa là điều khoản có lợi; không thấy
 không có nghĩa là hợp đồng thiếu nó. Câu vắt qua hai trang bị tách đôi, nên bản PDF dàn trang lại có thể tạo thêm khác biệt.
+
+Trang không có lớp chữ không được so. `/contracts/compare` và `/contracts/chat` liệt kê chúng trong `pages_without_text` và
+`previous_pages_without_text`, nên `changes` rỗng chưa chắc là hai bản giống nhau.
 
 ## Trợ lý chat
 

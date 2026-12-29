@@ -71,9 +71,10 @@ export interface ReviewResult extends PageInfo {
   terms: KeyTerm[];
 }
 
-/** Kết quả của `/contracts/compare`. */
-export interface CompareResult {
+/** Kết quả của `/contracts/compare`. Trang không có lớp chữ không được so. */
+export interface CompareResult extends PageInfo {
   changes: Change[];
+  previous_pages_without_text: number[];
 }
 
 export type Action = "search" | "ask" | "review" | "terms" | "compare" | "help" | "decline";
@@ -96,4 +97,5 @@ export interface ChatReply extends PageInfo {
   checklist: CheckItem[];
   terms: KeyTerm[];
   changes: Change[];
+  previous_pages_without_text: number[];
 }

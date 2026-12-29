@@ -1,17 +1,24 @@
 import json
+import unicodedata
 from io import BytesIO
 
 import pytest
 from fastapi.testclient import TestClient
-from pypdf import PdfWriter
+from pypdf import PageObject, PdfWriter
 from pypdf.generic import (
     DecodedStreamObject,
     DictionaryObject,
     NameObject,
 )
 
-from clausia.api import app
+from clausia.api import _load, app
 from clausia.evaluation.run import evaluate
+
+
+@pytest.fixture(autouse=True)
+def forget_contracts():
+    """API nhớ hợp đồng theo nội dung, nên kết quả của test này có thể lọt sang test khác."""
+    _load.cache_clear()
 
 
 def make_pdf(with_clause):
@@ -108,3 +115,62 @@ def test_evaluation_counts_hits_misses_and_false_positives(tmp_path):
     manifest.write_text(json.dumps(cases[0]), encoding="utf-8")
     with pytest.raises(ValueError, match="hit:"):
         evaluate(manifest, 5)
+
+
+def test_half_a_surrogate_pair_does_not_break_the_response(monkeypatch):
+    monkeypatch.setattr(PageObject, "extract_text", lambda page: "Governing law \ud835 x")
+    response = post_search("agreement.pdf", make_pdf(True), "law")
+    assert response.status_code == 200
+    assert response.json()["matches"][0]["text"] == "Governing law \ufffd x"
+
+
+@pytest.mark.parametrize("error", [AttributeError, RecursionError, NotImplementedError])
+def test_any_parser_failure_is_reported_as_unreadable(monkeypatch, error):
+    def fail(page):
+        raise error("nội dung bí mật")
+
+    monkeypatch.setattr(PageObject, "extract_text", fail)
+    response = post_search("agreement.pdf", make_pdf(True), "law")
+    assert response.status_code == 422 and "bí mật" not in response.text
+
+
+@pytest.mark.parametrize(("password", "status"), [("", 200), ("secret", 422)])
+def test_only_pdfs_that_ask_for_a_password_are_locked(password, status):
+    writer = PdfWriter(clone_from=BytesIO(make_pdf(True)))
+    writer.encrypt(password, "owner", algorithm="RC4-128")
+    output = BytesIO()
+    writer.write(output)
+    assert post_search("agreement.pdf", output.getvalue(), "law").status_code == status
+
+
+def test_decomposed_query_matches():
+    query = unicodedata.normalize("NFD", "chấm dứt")
+    assert post_search("c.txt", "Chấm dứt hợp đồng.".encode(), query).json()["matches"]
+
+
+@pytest.mark.parametrize(
+    ("query", "detail"),
+    [
+        ("bí mật " * 50, "Từ khóa dài quá 200 ký tự."),
+        ("", "Từ khóa đang trống."),
+        ("?!", "Hãy nhập nội dung có chữ hoặc số."),
+    ],
+)
+def test_invalid_input_gets_a_readable_message_without_echo(query, detail):
+    response = post_search("c.txt", b"Governing law.", query)
+    assert response.status_code == 422
+    assert response.json() == {"detail": detail}
+
+
+def test_compare_reports_pages_it_could_not_read():
+    with TestClient(app) as client:
+        body = client.post(
+            "/contracts/compare",
+            files={"file": ("a.txt", b"Governing law."), "previous": ("b.pdf", make_pdf(True))},
+        ).json()
+    assert body == {
+        "changes": [],
+        "pdf_pages": None,
+        "pages_without_text": [],
+        "previous_pages_without_text": [1],
+    }

@@ -76,7 +76,18 @@ class ReviewResult(BaseModel):
 
 
 class CompareResult(BaseModel):
+    """Trang không có lớp chữ không được so, nên `changes` rỗng chưa chắc là hai bản giống nhau."""
+
     changes: list[Change]
+    pdf_pages: int | None
+    pages_without_text: list[int]
+    previous_pages_without_text: list[int]
+
+
+class ErrorDetail(BaseModel):
+    """Mọi lỗi của API có cùng dạng này. `detail` không chứa nội dung hợp đồng."""
+
+    detail: str
 
 
 Action = Literal["search", "ask", "review", "terms", "compare", "help", "decline"]
@@ -108,3 +119,4 @@ class ChatReply(BaseModel):
     changes: list[Change] = []
     pdf_pages: int | None = None
     pages_without_text: list[int] = []
+    previous_pages_without_text: list[int] = []

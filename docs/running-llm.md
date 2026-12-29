@@ -18,6 +18,13 @@ Model nặng khoảng 3,3 GB. Mở backend và đặt câu hỏi, không cần c
 
 `qwen3.5:4b` là mặc định tạm thời, chưa được chọn bằng số đo. [Cách chọn model](models.md)
 
+Ollama có thể chỉ cấp cửa sổ ngữ cảnh 4.096 token khi máy không có GPU lớn. Trong 300 PDF CUAD đã thử, đoạn dài nhất có 6.422 ký tự và
+mỗi câu hỏi gửi tối đa 5 đoạn, nên hãy nới cửa sổ rồi mở lại Ollama. API tương thích OpenAI không cho đặt giá trị này theo từng lần gọi.
+
+```powershell
+setx OLLAMA_CONTEXT_LENGTH 8192
+```
+
 Muốn dùng model khác thì đặt biến trước khi mở backend:
 
 ```powershell

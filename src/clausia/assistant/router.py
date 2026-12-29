@@ -16,6 +16,8 @@ from clausia.types import Action, ChatTurn, SourcePage
 ROUTER_VERSION = "route-v1"
 MAX_HISTORY = 6
 MAX_KEYWORDS = 200
+# Giao diện gửi lại câu hỏi trong `ChatTurn.query` ở lượt sau, nên phải vừa giới hạn của trường đó.
+MAX_QUESTION = 500
 
 Language = Literal["vi", "en"]
 
@@ -71,10 +73,19 @@ def route_with_model(request: RouteRequest, llm: LLMClient) -> Route:
         route = Route.model_validate_json(raw)
     except ValidationError:
         raise LLMError("Model chọn chức năng trả sai định dạng.") from None
-    if route.action in ("search", "ask") and not re.search(r"\w", route.keywords):
-        route.keywords = keywords_for(request.message, request.contract_language)
-    route.keywords = route.keywords[:MAX_KEYWORDS]
+    if route.action in ("search", "ask"):
+        route.keywords = _shorten(route.keywords) or keywords_for(
+            request.message, request.contract_language
+        )
+    if len(route.question) > MAX_QUESTION:
+        route.question = ""  # `respond` dùng tin nhắn gốc thay cho câu viết lại quá dài.
     return route
+
+
+def _shorten(keywords: str) -> str:
+    """Cắt từ chữ hoặc số đầu tiên, để phần giữ lại luôn tìm được. Không có từ nào thì trả ""."""
+    first = re.search(r"[^\W_]", keywords)
+    return keywords[first.start() :][:MAX_KEYWORDS].strip() if first else ""
 
 
 # Mẫu của tin nhắn → từ khóa hay gặp trong điều khoản, theo ngôn ngữ của hợp đồng.
@@ -105,7 +116,7 @@ TOPICS: tuple[tuple[str, str, str], ...] = (
     (r"chuyển nhượng|assign", "assignment assign consent", "chuyển nhượng"),
     (r"luật|governing law", "governing law governed", "luật áp dụng pháp luật"),
     (
-        r"tranh chấp|trọng tài|tòa án|dispute|arbitrat",
+        r"tranh chấp|trọng tài|t(?:òa|oà) án|dispute|arbitrat",
         "dispute arbitration jurisdiction",
         "giải quyết tranh chấp",
     ),
@@ -158,7 +169,7 @@ def route_with_rules(request: RouteRequest) -> Route:
 def keywords_for(message: str, language: Language) -> str:
     text = message.casefold()
     topics = [en if language == "en" else vi for rule, en, vi in TOPICS if re.search(rule, text)]
-    return (" ".join(topics) or message)[:MAX_KEYWORDS]
+    return _shorten(" ".join(topics) or message)
 
 
 _VIETNAMESE = re.compile(r"[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]", re.IGNORECASE)

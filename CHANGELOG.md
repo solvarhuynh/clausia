@@ -3,6 +3,25 @@
 Ghi thay đổi đã thực hiện. Kết quả đo nằm trong [docs/results.md](docs/results.md), việc tiếp theo trong
 [docs/roadmap.md](docs/roadmap.md). Nhật ký chi tiết trước đây còn trong lịch sử Git.
 
+## Chưa phát hành
+
+**Đổi**
+
+- `/contracts/compare` trả thêm `pdf_pages`, `pages_without_text`, `previous_pages_without_text`; `/contracts/chat` thêm
+  `previous_pages_without_text`. Trang scan không được so, và giờ API nói rõ điều đó.
+- Lỗi 422 trả một câu tiếng Việt, không lặp lại đầu vào.
+- So sánh ghép câu cũ với câu giống nó nhất, nên một câu chèn thêm không làm lệch các câu sau.
+
+**Sửa**
+
+- Lỗi 500 khi PDF hỏng hoặc chứa ký tự không ghi được ra UTF-8.
+- PDF chỉ khóa quyền in hoặc sửa bị từ chối như thể có mật khẩu.
+- Gom số liệu mất hơn 30 giây với tệp có hàng chục nghìn con số.
+- Chat hỏng ở lượt sau khi model viết lại câu hỏi dài hơn 500 ký tự.
+- Không khớp "toà" với "tòa", và không khớp từ khóa gõ ở dạng tách dấu.
+- "Tháng 5 năm 2026" bị đọc thành thời hạn 5 năm. Nhận thêm `ba mươi (30) ngày`, `5.000.000đ`, `8 phần trăm`, `2026-05-01`.
+- Lệnh so model bỏ qua model trả sai định dạng ở lần gọi thử, thay vì chấm nó là sai.
+
 ## 0.2.0 — 29/12/2026
 
 **Thêm**

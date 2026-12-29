@@ -1,4 +1,5 @@
 import json
+import unicodedata
 
 import pytest
 from fastapi.testclient import TestClient
@@ -115,7 +116,7 @@ def test_review_and_compare_routes():
         body = client.post("/contracts/review", files={"file": file}).json()
         assert [t["value"] for t in body["terms"]] == ["thirty days"]
         same = client.post("/contracts/compare", files={"file": file, "previous": file}).json()
-        assert same == {"changes": []}
+        assert same["changes"] == []
 
 
 def test_routing_evaluation_counts_errors_as_wrong():
@@ -137,3 +138,34 @@ def test_mcnemar_uses_only_the_cases_where_models_disagree():
     assert routing.mcnemar(rows(*[True] * 8), rows(*[False] * 6, True, True)) == 0.03125
     assert routing.mcnemar(rows(True, False), rows(False, True)) == 1.0
     assert routing.mcnemar(rows(True), rows(True)) == 1.0
+
+
+def test_reply_can_always_be_sent_back_as_history():
+    route = {"action": "ask", "question": "rất dài " * 100, "keywords": "notice"}
+    body = chat("Báo trước bao lâu?", route, ANSWER).json()
+    assert body["query"] == "Báo trước bao lâu?"
+    turn = {key: body[key] for key in ("action", "query")} | {"message": "Báo trước bao lâu?"}
+    assert chat("hi", history=json.dumps([turn])).status_code == 200
+
+
+def test_keywords_without_letters_are_replaced():
+    body = chat("Tìm phần chấm dứt", {"action": "search", "keywords": "_"}).json()
+    assert "terminat" in body["query"] and body["matches"]
+
+
+def test_decomposed_message_matches_the_rules():
+    assert chat(unicodedata.normalize("NFD", "Rà soát hợp đồng")).json()["action"] == "review"
+
+
+def test_unreadable_previous_version_is_named():
+    response = chat("So sánh hai bản", previous=" ")
+    assert response.status_code == 422
+    assert response.json()["detail"].startswith("Phiên bản trước: ")
+
+
+def test_badly_formatted_model_is_scored_instead_of_skipped(monkeypatch):
+    monkeypatch.setattr(routing, "OpenAICompatibleClient", lambda model: FakeLLM("không phải JSON"))
+    assert routing.evaluate(routing.load()[:3], routing.model_route("nhỏ"))["errors"] == 3
+    monkeypatch.setattr(routing, "OpenAICompatibleClient", lambda model: FakeLLM(OFF))
+    with pytest.raises(LLMError):
+        routing.model_route("chưa tải")

@@ -112,7 +112,12 @@ def model_route(name: str) -> Callable[[RouteRequest], Route]:
     llm = OpenAICompatibleClient(model=name)
     route = partial(route_with_model, llm=llm)
     # Lần gọi đầu phải nạp weights, nên gọi thử một lần để không tính vào độ trễ.
-    route(RouteRequest("Xin chào", [], "vi"))
+    try:
+        route(RouteRequest("Xin chào", [], "vi"))
+    except LLMError as exc:
+        # Trả sai định dạng là lỗi của model, phải được chấm chứ không bỏ model khỏi bảng.
+        if exc.status_code != 502:
+            raise
     return route
 
 
