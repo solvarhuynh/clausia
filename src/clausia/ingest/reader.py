@@ -1,12 +1,13 @@
-"""Read local contract uploads for passage retrieval."""
+"""Đọc hợp đồng PDF có lớp chữ hoặc TXT thành các trang văn bản."""
 
+import unicodedata
 from io import BytesIO
 from pathlib import Path
 
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
-from docai.retrieval import SourcePage
+from clausia.types import SourcePage
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_PAGES = 200
@@ -20,12 +21,17 @@ class DocumentError(ValueError):
 
 
 def read_pages(filename: str, data: bytes) -> list[SourcePage]:
+    """Trả văn bản ở dạng Unicode NFC.
+
+    Một số PDF tách dấu tiếng Việt thành ký tự riêng ("ấ" thành ba ký tự). Không gộp lại thì
+    "chấm dứt" gõ từ bàn phím không khớp với "chấm dứt" trong hợp đồng.
+    """
     if len(data) > MAX_BYTES:
         raise DocumentError("Tệp vượt quá 8 MiB.", 413)
     suffix = Path(filename).suffix.lower()
     if suffix == ".txt":
         try:
-            text = data.decode("utf-8-sig")
+            text = unicodedata.normalize("NFC", data.decode("utf-8-sig"))
         except UnicodeDecodeError as exc:
             raise DocumentError("Tệp TXT cần dùng mã hóa UTF-8.") from exc
         if "\x00" in text:
@@ -54,7 +60,7 @@ def _read_pdf(data: bytes) -> list[SourcePage]:
         pages = []
         characters = 0
         for number, page in enumerate(reader.pages, 1):
-            text = page.extract_text() or ""
+            text = unicodedata.normalize("NFC", page.extract_text() or "")
             characters += len(text)
             if characters > MAX_CHARACTERS:
                 raise DocumentError("Văn bản vượt quá một triệu ký tự.", 413)

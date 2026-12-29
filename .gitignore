@@ -36,8 +36,6 @@ data/raw/*
 data/interim/*
 data/processed/*
 !data/processed/.gitkeep
-data/_review_delete/*
-!data/_review_delete/README.md
 
 # Testing and Pytest
 .pytest_cache/
@@ -57,6 +55,7 @@ weights/
 # Modal credentials and runtime files
 .modal.toml
 .modal/
+.modal-profile
 
 # Logs and outputs
 runs/
@@ -79,5 +78,8 @@ Thumbs.db
 frontend/node_modules/
 frontend/dist/
 
-GUIDE.md
-/references/
+# Sổ tay học tập cá nhân
+/GUIDE.md
+
+# Ảnh và log khi thử giao diện bằng trình duyệt
+.playwright-mcp/
