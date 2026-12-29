@@ -1,0 +1,21 @@
+SERVICES AGREEMENT
+
+This Services Agreement is made between Lotus Harbour Pte. Ltd. ("Client") and Northwind Studio ("Provider"). All names and terms in this document are fictional.
+
+1. Services. Provider will design, build and maintain the booking website described in Schedule A. Any change to the scope must be agreed in writing by both parties.
+
+2. Term and renewal. This Agreement starts on 1 March 2026 and continues for twelve months. It renews automatically for further twelve-month periods unless either party gives notice of non-renewal at least sixty days before the current term ends.
+
+3. Fees and payment. Client will pay a monthly fee of SGD 4,500. Each invoice is due within fifteen days of receipt. Late payments accrue interest at 1.5% per month.
+
+4. Confidential information. Each party will keep the other party's confidential information secret and use it only to perform this Agreement. This obligation survives for three years after the Agreement ends.
+
+5. Intellectual property. Provider keeps ownership of its existing tools and libraries. Ownership of the finished website passes to Client only after all invoices have been paid in full.
+
+6. Termination. Either party may terminate this Agreement by giving thirty days of written notice. If Client terminates during the first six months, Client must pay an early termination charge equal to two monthly fees.
+
+7. Limitation of liability. Provider's total liability under this Agreement is limited to the fees paid in the three months before the claim arose. Neither party is liable for loss of profit or other indirect damages.
+
+8. Assignment. Client may not assign this Agreement without Provider's prior written consent. Provider may assign this Agreement to any company in its group.
+
+9. Governing law. This Agreement is governed by the laws of Singapore. The courts of Singapore have exclusive jurisdiction over any dispute.

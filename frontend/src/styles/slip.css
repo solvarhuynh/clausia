@@ -1,0 +1,29 @@
+/* Nơi duy nhất dùng giấy răng cưa: tờ phiếu người dùng in ra hoặc chép đi. */
+.slip { width: min(440px, 100vw - 32px); max-width: none; height: 100dvh; max-height: none; margin: 0 auto; padding: 24px 0 0; border: 0; background: none; overflow: visible; color: var(--ink); }
+.slip::backdrop { background: rgb(12 32 25 / .45); backdrop-filter: blur(6px); animation: appear .3s; }
+.slip-actions { display: flex; align-items: center; gap: 8px; animation: appear .3s; }
+.slip-actions .button-green { min-width: 72px; }
+.slip-actions .icon-button { margin-left: auto; background: var(--paper); }
+.slip-window { max-height: calc(100dvh - 88px); margin: 16px -24px 0; padding: 0 24px 40px; overflow: hidden auto; scrollbar-width: none; }
+.slip-paper { padding: 32px 28px 40px; background: var(--paper); mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%; animation: print .9s cubic-bezier(.3, .7, .3, 1); }
+@keyframes print { from { transform: translateY(-100%); } }
+.slip-paper h2 { font-family: var(--serif); font-size: 30px; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
+.slip-paper > p { margin-top: 8px; font-size: 14px; color: var(--gray); overflow-wrap: anywhere; }
+.slip-paper ol { margin-top: 20px; }
+.slip-paper li { padding: 16px 0; border-top: 1px dashed var(--rule); }
+.slip-paper li div { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; }
+.slip-paper li span { flex: none; color: var(--gray); font-variant-numeric: tabular-nums; }
+.slip-paper strong { font-weight: 600; }
+.slip-paper blockquote { margin: 8px 0 4px; font-family: var(--serif); font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
+.slip-paper .link { min-height: 32px; font-size: 13px; font-weight: 400; color: var(--gray); }
+
+@media print {
+  :root { background: none; }
+  body:has(.slip[open]) .workspace > :not(.slip), .slip-actions, .slip-paper .link { display: none; }
+  .workspace { display: block; height: auto; overflow: visible; }
+  .slip { position: static; width: 100%; height: auto; padding: 0; }
+  .slip::backdrop { display: none; }
+  .slip-window { max-height: none; margin: 0; padding: 0; overflow: visible; }
+  .slip-paper { padding: 0; mask: none; animation: none; }
+  .slip-paper li { break-inside: avoid; }
+}

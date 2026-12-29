@@ -1,0 +1,34 @@
+.start { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 540px); column-gap: clamp(32px, 5vw, 80px); min-height: 100dvh; max-width: 1320px; margin: 0 auto; padding: 28px clamp(20px, 4vw, 48px); }
+.start header { grid-column: 1; }
+.start-copy { align-self: center; padding: 24px 0; }
+.start h1 { font-family: var(--serif); font-size: clamp(72px, min(10.5vw, 19vh), 148px); line-height: 1.13; letter-spacing: -.045em; margin-left: -.03em; }
+.start-copy > p:first-of-type { max-width: 24em; margin-top: clamp(18px, 3.6vh, 32px); font-size: 19px; line-height: 1.5; color: var(--gray); text-wrap: balance; }
+.start-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(24px, 4.4vh, 40px); }
+.start-note { margin-top: 16px; font-size: 14px; color: var(--gray); }
+.start-note[data-error="true"] { color: var(--alert); }
+.start-legal { grid-column: 1; font-size: 14px; color: var(--gray); }
+
+.demo { position: relative; grid-row: 1 / 4; grid-column: 2; align-self: center; height: min(720px, 100dvh - 56px); animation: rise .8s var(--ease); }
+.demo-sheet { position: absolute; inset: 0 0 0 40px; padding: 52px 52px 0; overflow: hidden; border-radius: var(--radius-sheet); background: var(--paper); box-shadow: var(--shadow-sheet); font-family: var(--serif); font-size: 17px; line-height: 1.6; view-transition-name: sheet; transition: transform .5s var(--ease), color .25s; }
+/* Chữ mờ dần ở hai mép, như tờ giấy còn dài ra ngoài khung. */
+.demo-sheet::before, .demo-sheet::after { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 56px; background: linear-gradient(var(--paper) 10%, rgb(255 255 255 / 0)); }
+.demo-sheet::after { inset: auto 0 0; transform: scaleY(-1); }
+.demo-sheet > div { position: relative; padding-bottom: 420px; transition: transform .9s var(--ease); }
+.demo-sheet p + p { margin-top: 1.1em; }
+.demo-sheet .ink-mark { animation-delay: .45s; }
+.demo-map { position: absolute; left: 0; bottom: 36px; width: min(380px, 88%); padding: 6px 20px; box-shadow: var(--shadow-float); view-transition-name: panel; animation: rise .7s .15s var(--ease) backwards; transition: opacity .3s, transform .5s var(--ease); }
+.demo-drop { position: absolute; inset: 0 0 0 40px; display: grid; place-items: center; border-radius: var(--radius-sheet); outline: 2px dashed var(--green); outline-offset: -16px; font-family: var(--serif); font-size: 44px; letter-spacing: -.03em; color: var(--green); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.start[data-dragging="true"] .demo-sheet { transform: translateY(-8px) scale(1.01); color: transparent; }
+.start[data-dragging="true"] .demo-sheet .ink-mark { background: none; }
+.start[data-dragging="true"] .demo-map { opacity: 0; transform: translateY(20px); }
+.start[data-dragging="true"] .demo-drop { opacity: 1; }
+
+@media (max-width: 960px) {
+  .start { grid-template: auto / minmax(0, 1fr); padding-bottom: 24px; }
+  .start-copy { padding: 44px 0 40px; }
+  .demo { grid-row: auto; grid-column: 1; height: 560px; }
+  .demo-sheet { inset: 0; padding: 32px 28px 0; font-size: 16px; }
+  .demo-map { left: 16px; right: 16px; bottom: 16px; width: auto; }
+  .demo-drop { inset: 0; }
+  .start-legal { margin-top: 24px; }
+}
