@@ -1,4 +1,4 @@
-"""HTTP API: tìm và hỏi trên hợp đồng người dùng gửi lên."""
+"""HTTP API: tìm, hỏi, rà soát và so sánh trên hợp đồng người dùng gửi lên."""
 
 from functools import lru_cache
 from pathlib import Path
@@ -12,7 +12,10 @@ from clausia.generation.client import LLMClient, LLMError, OpenAICompatibleClien
 from clausia.ingest.chunking import split_passages
 from clausia.ingest.reader import MAX_BYTES, DocumentError, read_pages
 from clausia.retrieval.bm25 import BM25Index
-from clausia.types import Answer, SearchResult, SourcePage
+from clausia.review.checklist import review
+from clausia.review.compare import compare
+from clausia.review.terms import key_terms
+from clausia.types import Answer, CompareResult, ReviewResult, SearchResult, SourcePage
 
 app = FastAPI(title=config.API_TITLE, version=config.API_VERSION)
 
@@ -84,3 +87,18 @@ def ask_contract(
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return result.model_copy(update=_page_info(pages))
+
+
+@app.post("/contracts/review", tags=["contracts"])
+def review_contract(contract: Contract) -> ReviewResult:
+    """Các mục nên đọc kỹ, cùng ngày tháng và số tiền. Không gọi LLM."""
+    pages, _ = contract
+    return ReviewResult(checklist=review(pages), terms=key_terms(pages), **_page_info(pages))
+
+
+@app.post("/contracts/compare", tags=["contracts"])
+def compare_contracts(
+    contract: Contract, previous: Annotated[UploadFile, File(description="Phiên bản trước")]
+) -> CompareResult:
+    """Khác biệt theo từng câu giữa phiên bản trước và `file`. Không gọi LLM."""
+    return CompareResult(changes=compare(load_contract(previous)[0], contract[0]))
