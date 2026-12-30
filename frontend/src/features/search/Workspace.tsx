@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, MutableRefObject } from "react";
+import { flushSync } from "react-dom";
 import { DeskContext } from "../../components/desk";
 import { Logo } from "../../components/Logo";
 import type { Passage, Saved, Tab, Target } from "../../types/contract";
@@ -59,10 +60,12 @@ export function Workspace({ file, fileError, dragging, onPick, canLeave }: Props
       const typing = event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement && event.target.type !== "radio";
       if (event.key !== "/" || typing || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
-      setPane("panel");
-      if (tab !== "chat") setTab("search");
-      // Ô nhập của tab vừa mở chỉ nhận được con trỏ sau khi đã hiện ra.
-      requestAnimationFrame(() => (tab === "chat" ? composer : finder).current?.focus());
+      // Phần tử đang ẩn không nhận được con trỏ, nên phải vẽ xong tab rồi mới gọi focus.
+      flushSync(() => {
+        setPane("panel");
+        if (tab !== "chat") setTab("search");
+      });
+      (tab === "chat" ? composer : finder).current?.focus();
     };
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
@@ -135,7 +138,7 @@ export function Workspace({ file, fileError, dragging, onPick, canLeave }: Props
             <div className="panel-body"><ComparePanel file={file} previous={previous} shown={tab === "compare"} onPrevious={setPrevious} /></div>
           </div>
           <div className="tab" hidden={tab !== "chat"}>
-            <ChatPanel chat={chat} input={composer} previous={previous} onPrevious={setPrevious} />
+            <ChatPanel chat={chat} input={composer} previous={previous} shown={tab === "chat"} onPrevious={setPrevious} />
           </div>
         </section>
         <DocumentView file={file} target={target} position={position} total={trail.length}

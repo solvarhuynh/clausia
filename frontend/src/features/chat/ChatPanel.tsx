@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
+import { useDesk } from "../../components/desk";
 import { Failure } from "../../components/Failure";
 import { Field } from "../../components/Field";
 import { ArrowRight, Close } from "../../components/icons";
@@ -13,10 +14,12 @@ interface Props {
   chat: Chat;
   input: RefObject<HTMLTextAreaElement>;
   previous: File | null;
+  shown: boolean;
   onPrevious: (file: File | null) => void;
 }
 
-export function ChatPanel({ chat, input, previous, onPrevious }: Props) {
+export function ChatPanel({ chat, input, previous, shown, onPrevious }: Props) {
+  const { highlight } = useDesk();
   const [text, setText] = useState("");
   const latest = useRef<HTMLLIElement>(null);
   const { turns, busy } = chat;
@@ -26,6 +29,13 @@ export function ChatPanel({ chat, input, previous, onPrevious }: Props) {
   useEffect(() => {
     latest.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
   }, [last?.id, last?.reply, last?.error]);
+
+  // Có câu trả lời thì tô luôn trích dẫn đầu tiên, trừ khi người dùng đã sang tab khác.
+  useEffect(() => {
+    const passages = last?.reply?.answer?.citations ?? last?.reply?.matches ?? [];
+    if (shown && passages.length) highlight(passages[0], passages);
+  // Chỉ chạy khi có câu trả lời mới, không chạy lại lúc quay về tab.
+  }, [last?.reply, highlight]);
 
   function submit() {
     if (busy || !text.trim()) {
@@ -69,7 +79,7 @@ export function ChatPanel({ chat, input, previous, onPrevious }: Props) {
         )}
       </div>
       <div className="composer">
-        {last?.reply?.routed_by === "rules" && <p className="hint">LLM chưa chạy, nên chức năng được chọn bằng luật.</p>}
+        {last?.reply?.routed_by === "rules" && <p className="hint">LLM chưa trả lời được, nên chức năng được chọn bằng luật.</p>}
         {previous && (
           <p className="attached">
             <span translate="no" title={previous.name}>Bản trước: {previous.name}</span>
