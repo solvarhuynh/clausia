@@ -10,7 +10,9 @@ Clausia là sản phẩm rà soát hợp đồng cho công ty, do Trang và Ngh�
 2. Chọn một đầu ra người dùng có thể kiểm tra. Ghi cách tái hiện, kết quả kiểm tra và giới hạn thực tế. Tài liệu viết
    tiếng Việt UTF-8; sửa liên kết khi di chuyển file.
 3. Chạy `ruff check .`, `ruff format --check .`, `pytest -q`, và `npm run build` khi sửa giao diện.
-4. Rà diff trước khi stage từng path. Chỉ commit hoặc push theo yêu cầu. Làm trên nhánh `ten/viec`, vào `main` qua PR do người kia review.
+4. Rà diff trước khi stage từng path. Chỉ commit hoặc push theo yêu cầu. Nghĩa làm trên nhánh
+   `nghia-nlp`, Trang trên `trang-cv`; vào `main` qua PR do người kia review, trừ khi người dùng yêu cầu push thẳng.
+   [Quy trình nhánh](CONTRIBUTING.md#nhánh)
 
 ## Phụ trách
 

@@ -19,15 +19,43 @@ Thêm `ml` cho lab về model, `cv` cho lab về ảnh, ví dụ `".[api,dev,cv]
 
 `GUIDE.md` và các dataset nằm ngoài Git, nên phải nhận riêng. Đặt dataset theo [cây thư mục](data/raw/README.md).
 
+## Nhánh
+
+| Nhánh | Ai push | Dùng cho |
+| --- | --- | --- |
+| `nghia-nlp` | Nghĩa | NLP, LLM và phần Nghĩa phụ trách |
+| `trang-cv` | Trang | CV, xử lý tài liệu và phần Trang phụ trách |
+| `main` | Không push thẳng, chỉ merge PR | Bản chạy được của cả hai |
+
+Lần đầu, lấy nhánh của mình về (Trang thay bằng `trang-cv`):
+
+```powershell
+git fetch
+git switch nghia-nlp
+```
+
+Đọc và chạy thử code của người kia mà không ảnh hưởng nhánh của mình. Commit việc đang làm trước khi chuyển nhánh:
+
+```powershell
+git fetch
+git switch trang-cv
+git pull
+git switch nghia-nlp
+```
+
+Muốn dùng code của người kia thì chờ PR của họ vào `main` rồi cập nhật từ `main`. Merge thẳng `trang-cv` vào `nghia-nlp` vẫn được khi cần
+gấp, nhưng PR sau đó sẽ lẫn cả commit của người kia. Không force push lên ba nhánh này.
+
 ## Một việc từ đầu đến cuối
 
 1. Chọn việc trong [chia task](docs/tasks.md), tạo GitHub Issue và gán cho mình.
-2. Tạo nhánh `ten/viec` từ `main` mới nhất:
+2. Cập nhật nhánh của mình từ `main` mới nhất trước khi bắt đầu:
 
    ```powershell
-   git switch main
+   git switch trang-cv
    git pull
-   git switch -c trang/lab-5-ocr
+   git fetch
+   git merge origin/main
    ```
 
 3. Commit nhỏ, theo dạng đang dùng: `feat(ingest): read DOCX files`, `fix(review): ...`, `docs: ...`.
@@ -40,9 +68,16 @@ Thêm `ml` cho lab về model, `cv` cho lab về ảnh, ví dụ `".[api,dev,cv]
    npm --prefix frontend run build
    ```
 
-5. Mở PR, mỗi PR một việc và nên dưới khoảng 400 dòng. Người kia review; CI phải xanh mới merge.
+5. Push rồi mở PR từ nhánh của mình vào `main` ngay khi xong một việc, nên dưới khoảng 400 dòng. Người kia review; CI phải xanh mới merge.
+6. Khi merge, chọn **Create a merge commit** và giữ lại nhánh. Squash làm nhánh dài hạn xung đột với chính code cũ của nó.
+7. Ghi điều học được vào [ghi chép](#ghi-chép-để-học-từ-nhau).
 
-Nhánh sống quá ba ngày thì cập nhật từ `main` mỗi ngày, hoặc tách nhỏ hơn.
+Chưa merge PR trước mà đã push việc tiếp theo thì việc đó sẽ lẫn vào PR đang mở. Khi ấy tạo nhánh ngắn từ `main`, ví dụ `trang-docx`.
+
+## Ghi chép để học từ nhau
+
+Mỗi người ghi vào file của mình nên không bị xung đột: [Nghĩa](docs/notes/nghia.md), [Trang](docs/notes/trang.md). Viết trong cùng PR với
+việc vừa làm. Khi review, đọc ghi chép trước rồi mới đọc code. Số đo vẫn nằm trong [kết quả](docs/results.md).
 
 ## Sửa phần của người kia
 
@@ -53,7 +88,7 @@ họ sửa.
 
 `src/clausia/types.py` là hợp đồng giữa hai người.
 
-1. Mở PR riêng, chỉ chứa thay đổi kiểu dữ liệu, `frontend/src/types/contract.ts` và test.
+1. Mở PR riêng từ một nhánh ngắn, chỉ chứa thay đổi kiểu dữ liệu, `frontend/src/types/contract.ts` và test.
 2. Thêm trường mới có giá trị mặc định để code cũ vẫn chạy. Muốn đổi tên hoặc bỏ trường thì cả hai cùng sửa.
 3. Ghi lý do vào phần quyết định trong [kiến trúc](docs/architecture.md).
 

@@ -8,6 +8,8 @@ Ai làm gì, theo từng mốc. Điều kiện qua mốc nằm trong [lộ trìn
 | | Trang | Nghĩa |
 | --- | --- | --- |
 | Vai | CV và xử lý tài liệu | NLP và LLM |
+| Nhánh | `trang-cv` | `nghia-nlp` |
+| Ghi chép | [trang.md](notes/trang.md) | [nghia.md](notes/nghia.md) |
 | Module | `ingest`, `vision`, `storage`, `jobs` | `retrieval`, `generation`, `assistant`, `review`, `training`, `api/search.py` |
 | Hệ thống | PostgreSQL, hàng đợi, Docker, giám sát | Đăng nhập, phân quyền, nhật ký, phê duyệt |
 | Giao diện | `features/viewer`; kho hồ sơ, đối chiếu bản ký | `features/start`, `features/search`; chat, quy tắc, phê duyệt |
