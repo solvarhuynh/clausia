@@ -82,3 +82,6 @@ frontend/dist/
 
 # Ảnh và log khi thử giao diện bằng trình duyệt
 .playwright-mcp/
+
+# Ghi chép và danh sách việc cá nhân
+/local/
