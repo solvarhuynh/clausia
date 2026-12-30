@@ -7,6 +7,8 @@ Ghi thay đổi đã thực hiện. Kết quả đo nằm trong [docs/results.md
 
 **Thêm**
 
+- Giao diện rà soát, so sánh hai phiên bản và trợ lý chat.
+- Lab 1 và 2: khoảng tin cậy, báo cáo truy vấn trượt, chia đoạn theo điều khoản và bảng so 16 cấu hình.
 - Kế hoạch cho nhóm hai người: [sản phẩm](docs/product.md), [lộ trình](docs/roadmap.md) theo mốc, [chia task](docs/tasks.md) và
   [cách làm việc](CONTRIBUTING.md).
 - Lab 5: xử lý ảnh và OCR, có test. Đề cho lab 14–16.
@@ -14,6 +16,7 @@ Ghi thay đổi đã thực hiện. Kết quả đo nằm trong [docs/results.md
 
 **Đổi**
 
+- Tab "Hỏi AI" nhập vào Trợ lý.
 - Tách `clausia.api` thành package và chia giao diện theo chức năng. URL, dữ liệu trả về và lệnh chạy không đổi.
 - Bỏ `docs/papers.md` và `docs/job-fit.md`. Danh sách paper chuyển sang [labs/README.md](labs/README.md).
 - `/contracts/compare` trả thêm `pdf_pages`, `pages_without_text`, `previous_pages_without_text`; `/contracts/chat` thêm
@@ -23,6 +26,7 @@ Ghi thay đổi đã thực hiện. Kết quả đo nằm trong [docs/results.md
 
 **Sửa**
 
+- Không nhận ra số tiền bằng SGD, JPY, S$ và một số tiền tệ khác.
 - Lỗi 500 khi PDF hỏng hoặc chứa ký tự không ghi được ra UTF-8.
 - PDF chỉ khóa quyền in hoặc sửa bị từ chối như thể có mật khẩu.
 - Gom số liệu mất hơn 30 giây với tệp có hàng chục nghìn con số.

@@ -26,7 +26,7 @@ Các phần mềm hợp đồng Việt Nam tra được ngày 29/12/2026 tập t
 
 ## Chức năng
 
-Trạng thái: **Có** là người dùng bấm được; **API** là chưa có giao diện; các ô còn lại ghi mốc dự kiến.
+Trạng thái: **Có** là người dùng bấm được; các ô còn lại ghi mốc dự kiến.
 
 | Nhóm | Chức năng | Trạng thái |
 | --- | --- | --- |
@@ -37,13 +37,13 @@ Trạng thái: **Có** là người dùng bấm được; **API** là chưa có 
 | | Bố cục, bảng giá, chữ ký, con dấu | M3 |
 | Tra cứu | Tìm điều khoản, tô trên bản gốc, phiếu trích dẫn | Có |
 | | Hỏi một hợp đồng, có trích dẫn đã đối chiếu | Có, chưa thử với model thật |
-| | Chatbot điều phối chức năng | API; giao diện ở M1 |
+| | Chatbot điều phối chức năng | Có, chưa thử với model thật |
 | | Hỏi cả kho hợp đồng | M5 |
-| Rà soát | 14 mục nên đọc kỹ, ngày và số tiền | API; giao diện ở M1 |
+| Rà soát | 14 mục nên đọc kỹ, ngày và số tiền | Có |
 | | Các bên, mã số thuế, giá trị, thời hạn | M3 |
 | | Quy tắc công ty: mong muốn, chấp nhận được, phải duyệt | M3 |
 | | Giải thích điều khoản bằng tiếng Việt dễ hiểu, cạnh nguyên văn | M3 |
-| So sánh | Hai phiên bản có lớp chữ | API; giao diện ở M1 |
+| So sánh | Hai phiên bản có lớp chữ | Có |
 | | Bản scan đã ký với bản đã duyệt | M4 |
 | Sửa | Câu thay thế từ kho mẫu đã duyệt | M4 |
 | | Xuất DOCX có tracked changes | M4 |

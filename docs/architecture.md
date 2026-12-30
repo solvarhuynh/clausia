@@ -116,7 +116,12 @@ Trang không có lớp chữ không được so. `/contracts/compare` và `/cont
 Bộ chọn **không nhận nội dung hợp đồng**, nên câu lệnh cài trong hợp đồng không đổi được chức năng sẽ chạy. Server không lưu hội thoại;
 giao diện gửi lại lịch sử ở mỗi lượt.
 
+Giao diện nhập "Hỏi AI" vào tab Trợ lý. Câu gợi ý luôn gửi bằng tiếng Việt, vì bộ chọn đã đổi từ khóa sang ngôn ngữ của hợp đồng.
+
 ## Khung đọc hợp đồng
+
+Bốn tab Điều khoản, Rà soát, So sánh và Trợ lý cùng điều khiển khung đọc qua `useDesk()` trong `frontend/src/components/desk.ts`: tô một đoạn, đi tới đoạn
+trước hoặc sau, mở một trang, lưu vào phiếu. Tab ẩn vẫn được giữ trong trang, nên đổi tab không mất kết quả.
 
 Giao diện vẽ PDF bằng pdf.js trong trình duyệt, còn đoạn trích đến từ pypdf ở backend. Hai thư viện khác nhau ở khoảng
 trắng và cách ghép ký tự, nên `frontend/src/utils/locate.ts` chỉ so chữ và số để tìm lại đoạn trên trang. Không đủ chắc
@@ -135,6 +140,9 @@ trích dẫn nằm trong bộ nhớ của trang và mất khi đổi tệp hoặ
 - API chưa có xác thực, nên chỉ chạy ở `127.0.0.1`.
 
 ## Quyết định
+
+**30/12/2026: giao diện dùng `/contracts/chat` cho mọi câu hỏi, thay cho `/contracts/ask`.** Một ô nhập làm được cả bảy chức năng và vẫn trả đoạn liên quan khi
+LLM tắt. Đổi lại, mỗi câu hỏi thêm một lần gọi model để chọn chức năng. Route `/contracts/ask` được giữ cho ai gọi API trực tiếp.
 
 **30/12/2026: tách `api.py` thành package theo nhóm route.** Hai người làm song song mà không sửa cùng một file. Lệnh chạy
 `clausia.api:app` và mọi URL giữ nguyên. Giao diện cũng chia theo chức năng trong `frontend/src/features/`.

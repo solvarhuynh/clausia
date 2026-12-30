@@ -12,7 +12,7 @@ Ai làm gì, theo từng mốc. Điều kiện qua mốc nằm trong [lộ trìn
 | Ghi chép | [trang.md](notes/trang.md) | [nghia.md](notes/nghia.md) |
 | Module | `ingest`, `vision`, `storage`, `jobs` | `retrieval`, `generation`, `assistant`, `review`, `training`, `api/search.py` |
 | Hệ thống | PostgreSQL, hàng đợi, Docker, giám sát | Đăng nhập, phân quyền, nhật ký, phê duyệt |
-| Giao diện | `features/viewer`; kho hồ sơ, đối chiếu bản ký | `features/start`, `features/search`; chat, quy tắc, phê duyệt |
+| Giao diện | `features/viewer`; kho hồ sơ, đối chiếu bản ký | `features/start`, `features/search`, `features/review`, `features/chat`; quy tắc, phê duyệt |
 | Lab | 5, 6, 11, 14–16 | 1–4, 7–10, 13 |
 | Điểm nhấn | OCR tiếng Việt, phát hiện bản ký bị sửa, xử lý tài liệu quy mô lớn | Chatbot tự train, RAG có dẫn nguồn, kiểm định model |
 
@@ -38,8 +38,8 @@ Hai người làm song song, không chờ nhau.
 - [ ] Thử hỏi đáp với model thật trên 10 câu, ghi lại câu sai
 - [x] [Lab 1](../labs/01_metrics/README.md): khoảng tin cậy và phân tích lỗi
 - [x] [Lab 2](../labs/02_chunking/README.md): chia đoạn theo điều khoản
-- [ ] Giao diện rà soát và so sánh hai phiên bản
-- [ ] Giao diện chat
+- [x] Giao diện rà soát và so sánh hai phiên bản
+- [x] Giao diện chat
 
 **Cả hai**
 
