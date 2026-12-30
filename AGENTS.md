@@ -76,6 +76,20 @@ review. Chỉ viết lời giải khi được yêu cầu rõ. Không sửa test
 - Tác vụ dài phải lưu checkpoint định kỳ. Chỉ chạy tiếp khi input, model, cấu hình và đầu ra dở dang đều khớp.
 - Thử trên mẫu nhỏ trước khi chạy toàn bộ.
 
+## Viết sổ kinh nghiệm
+
+Sổ kinh nghiệm là [docs/notes/nghia.md](docs/notes/nghia.md) của Nghĩa và [docs/notes/trang.md](docs/notes/trang.md) của Trang.
+
+5. Mục tiêu: người chưa làm phần đó đọc một lần là hiểu vì sao, và tự giải thích lại được.
+6. Chỉ viết điều đáng học: kết quả khác dự đoán, lỗi có thể gặp lại, quyết định có đánh đổi, khái niệm khó. Không chép nhật ký công việc.
+7. Mỗi bài một ý, 150–350 từ. Tiêu đề nói luôn bài học hoặc câu hỏi.
+8. Bài sự cố: chuyện gì xảy ra, kèm số → vì sao, từng bước → đã xử lý và kiểm tra thế nào → lần sau làm gì cụ thể.
+9. Bài khái niệm: trả lời ngắn → ví dụ số nhỏ tính tay → số liệu thật trong repo → chỗ dễ nhầm → câu tự thử có đáp án.
+10. Giải thích thuật ngữ ở lần đầu dùng. Bỏ mục không có nội dung.
+11. Số liệu lấy từ repo và ghi nguồn. Tách điều đã đo, điều suy luận và điều chưa biết. Ghi cả cách đã thử mà thất bại.
+12. Quá ngắn là khi người đọc phải hỏi "vì sao?"; quá dài là khi bỏ một đoạn mà vẫn hiểu.
+13. Thêm bài mới, không ghi đè bài cũ.
+
 ## Thông tin riêng của repo
 
 - **Mục tiêu:** giúp công ty rà soát hợp đồng trước khi ký và kiểm tra lại sau khi ký. [Sản phẩm](docs/product.md)
