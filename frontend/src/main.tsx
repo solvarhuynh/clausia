@@ -6,6 +6,7 @@ import App from "./App";
 import "./styles/base.css";
 import "./styles/start.css";
 import "./styles/workspace.css";
+import "./styles/review.css";
 import "./styles/document.css";
 import "./styles/slip.css";
 

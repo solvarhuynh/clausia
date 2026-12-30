@@ -1,8 +1,8 @@
-import type { Answer, SearchResult } from "../types/contract";
+import type { ChatReply, ChatTurn, CompareResult, ReviewResult, SearchResult } from "../types/contract";
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
-async function post<T>(path: string, file: File, fields: Record<string, string>, signal: AbortSignal): Promise<T> {
+async function post<T>(path: string, file: File, fields: Record<string, string | File>, signal: AbortSignal): Promise<T> {
   const form = new FormData();
   form.append("file", file);
   for (const [name, value] of Object.entries(fields)) form.append(name, value);
@@ -25,5 +25,12 @@ async function post<T>(path: string, file: File, fields: Record<string, string>,
 export const searchContract = (file: File, query: string, signal: AbortSignal) =>
   post<SearchResult>("/contracts/search", file, { query, limit: "20" }, signal);
 
-export const askContract = (file: File, question: string, signal: AbortSignal) =>
-  post<Answer>("/contracts/ask", file, { question }, signal);
+export const reviewContract = (file: File, signal: AbortSignal) =>
+  post<ReviewResult>("/contracts/review", file, {}, signal);
+
+export const compareContracts = (file: File, previous: File, signal: AbortSignal) =>
+  post<CompareResult>("/contracts/compare", file, { previous }, signal);
+
+export const chatContract = (file: File, message: string, history: ChatTurn[], previous: File | null, signal: AbortSignal) =>
+  post<ChatReply>("/contracts/chat", file,
+    { message, history: JSON.stringify(history), ...(previous && { previous }) }, signal);

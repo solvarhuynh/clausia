@@ -24,12 +24,13 @@ export interface Answer extends PageInfo {
 }
 
 /** Một lần tra cứu trong phiên, giữ trong bộ nhớ trình duyệt để mở lại. */
-export type Entry = { id: number; query: string } & (
-  | { mode: "search"; data: SearchResult }
-  | { mode: "ask"; data: Answer }
-);
+export interface Entry {
+  id: number;
+  query: string;
+  data: SearchResult;
+}
 
-export type Mode = Entry["mode"];
+export type Tab = "search" | "review" | "compare" | "chat";
 
 /** Chỗ cần cuộn tới. `key` đổi ở mỗi lần chọn để chọn lại cùng một đoạn vẫn cuộn. */
 export interface Target {
