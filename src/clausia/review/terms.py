@@ -16,7 +16,9 @@ _DIGITS = r"(?:one|two|three|four|five|six|seven|eight|nine)"
 _TENS = r"(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)"
 _BELOW_100 = rf"(?:{_TENS}(?:[ -]{_DIGITS})?|ten|eleven|twelve|fifteen|eighteen|{_DIGITS})"
 _WORDS = rf"(?:one hundred(?: and)? {_BELOW_100}|{_BELOW_100})"
-_CURRENCY = r"(?:US\$|\$|€|£|₫|\b(?:USD|EUR|GBP|VND|VNĐ))"
+_CODES = r"(?:USD|EUR|GBP|VND|VNĐ|SGD|JPY|CNY|RMB|KRW|THB|HKD|TWD|AUD|CAD|CHF)"
+# "S$" và "HK$" phải giữ cả tiền tố, vì "$1,200" một mình bị đọc thành đô la Mỹ.
+_CURRENCY = rf"(?:(?:\b(?:US|HK|NT|S|A|C))?\$|€|£|₫|\b{_CODES})"
 _ENGLISH_UNITS = r"(?:(?:business|calendar|working) )?(?:days?|weeks?|months?|years?)"
 
 _VIETNAMESE_WORDS = r"(?:một|hai|ba|bốn|tư|năm|lăm|sáu|bảy|bẩy|tám|chín|mười|mươi|mốt|trăm|linh|lẻ)"
@@ -33,7 +35,7 @@ PATTERNS = {
     ),
     "money": (
         rf"{_CURRENCY} ?{_NUMBER}(?: (?:thousand|million|billion))?",
-        rf"\b{_NUMBER} ?(?:(?:nghìn|ngàn|triệu|tỷ|tỉ) )?(?:đồng|VND|VNĐ|USD|dollars|euros)\b",
+        rf"\b{_NUMBER} ?(?:(?:nghìn|ngàn|triệu|tỷ|tỉ) )?(?:đồng|{_CODES}|dollars|euros)\b",
         r"\b\d{1,3}(?:[.,]\d{3})+ ?(?:đ\b|₫)",
     ),
     "percent": (

@@ -165,3 +165,17 @@ def test_many_numbers_do_not_hang(text):
     key_terms(pages(text))
     # Bản cũ mất hơn 30 giây với một phần của dữ liệu này.
     assert time.perf_counter() - started < 10
+
+
+@pytest.mark.parametrize(
+    "text, value",
+    [
+        ("Client will pay a monthly fee of SGD 4,500.", "SGD 4,500"),
+        ("The deposit is S$1,200 per unit.", "S$1,200"),
+        ("The price is 300,000 JPY.", "300,000 JPY"),
+        ("The cap is US$2 million.", "US$2 million"),
+    ],
+)
+def test_money_in_other_currencies_keeps_its_unit(text, value):
+    terms = key_terms([SourcePage(text, None)])
+    assert [(term.kind, term.value) for term in terms] == [("money", value)]
