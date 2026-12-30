@@ -1,7 +1,8 @@
 # Labs
 
 Mỗi lab thêm một phần lõi vào Clausia. Người phụ trách tự viết code trong `src/clausia/`; test trong thư mục lab cho biết khi nào đúng.
-Test đang đỏ vì module chưa tồn tại; đó là điểm xuất phát.
+Test của lab chưa làm đang đỏ vì module chưa tồn tại; đó là điểm xuất phát. Lab làm xong thì thêm vào `testpaths` trong
+`pyproject.toml` để CI chạy.
 
 ```powershell
 .\.venv\Scripts\python -m pip install -e ".[api,dev,ml]"
@@ -12,8 +13,8 @@ Lab về ảnh dùng `cv` thay cho `ml`.
 
 | Lab | Cần trước | Chạy ở | Trạng thái |
 | --- | --- | --- | --- |
-| [1. Metric và phân tích lỗi](01_metrics/README.md) | — | CPU | Sẵn sàng |
-| [2. Chia đoạn theo điều khoản](02_chunking/README.md) | 1 | CPU | Sẵn sàng |
+| [1. Metric và phân tích lỗi](01_metrics/README.md) | — | CPU | [Đã làm](../docs/results.md#bm25-trượt-vì-sao-30122026) |
+| [2. Chia đoạn theo điều khoản](02_chunking/README.md) | 1 | CPU | [Đã làm](../docs/results.md#cách-chia-đoạn-trên-cuad-validation-30122026) |
 | [3. Tìm bằng embedding](03_dense/README.md) | 1 | CPU | Sẵn sàng |
 | [4. Hybrid và rerank](04_hybrid/README.md) | 1, 3 | CPU | Sẵn sàng |
 | [5. Xử lý ảnh và OCR](05_ocr/README.md) | — | CPU | Sẵn sàng |

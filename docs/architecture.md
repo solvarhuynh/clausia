@@ -56,6 +56,9 @@ mở khóa. Mọi lỗi của pypdf khi đọc tệp hỏng đều thành 422.
 `ingest.chunking` tách theo dòng trống, rồi cắt đoạn dài bằng cửa sổ 100 từ, bước 80 từ. Mọi đoạn giữ cặp offset
 `[start, end)` theo ký tự Unicode trong trang nguồn. Đoạn không vượt qua ranh giới trang.
 
+`ingest.clauses` cắt tại tiêu đề điều khoản, gồm cả `Điều 5.` và `ĐIỀU 5`. API **chưa dùng** nó, vì chưa hơn cách đang dùng khi gửi cùng số từ.
+[Số đo](results.md#cách-chia-đoạn-trên-cuad-validation-30122026)
+
 ### Khối trên trang
 
 PLANNED, thêm vào `types` khi làm lab 6. `SourcePage` sẽ có thêm `blocks`; tìm kiếm, hỏi đáp và rà soát vẫn chỉ đọc `text` cùng offset, nên

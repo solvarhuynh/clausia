@@ -40,7 +40,8 @@ where = ["src"]
 include = ["clausia*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# Lab đã làm xong thì chạy cùng test chính, để CI giữ cho nó luôn đúng.
+testpaths = ["tests", "labs/01_metrics", "labs/02_chunking"]
 
 [tool.ruff]
 line-length = 100

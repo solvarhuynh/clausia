@@ -34,8 +34,8 @@ Hai người làm song song, không chờ nhau.
 
 - [ ] Cài Ollama theo [hướng dẫn](running-llm.md), chạy vòng so [8 model](models.md) cho chatbot
 - [ ] Thử hỏi đáp với model thật trên 10 câu, ghi lại câu sai
-- [ ] [Lab 1](../labs/01_metrics/README.md): khoảng tin cậy và phân tích lỗi
-- [ ] [Lab 2](../labs/02_chunking/README.md): chia đoạn theo điều khoản
+- [x] [Lab 1](../labs/01_metrics/README.md): khoảng tin cậy và phân tích lỗi
+- [x] [Lab 2](../labs/02_chunking/README.md): chia đoạn theo điều khoản
 - [ ] Giao diện rà soát và so sánh hai phiên bản
 - [ ] Giao diện chat
 
